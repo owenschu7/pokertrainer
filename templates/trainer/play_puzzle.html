@@ -1,11 +1,11 @@
 <!--has ai generated code-->
 
-
 <!DOCTYPE html>
 <html lang="en">
 
   <head>
     {% load static %}
+    {% load poker_tags %}
     {% include "bootstrap.html" %}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -23,41 +23,158 @@
       </div>
 
       <!--ai code here-->
-      <div class="table-wrapper">
-        <!-- The Table Surface (Center) -->
-        <div class="poker-table-surface">
-          
-          <div class="board-cards">
-            {% for card in puzzle.board_cards %}
-              <!-- Assumes 'card' outputs exactly like 'ace_of_clubs' -->
-              <img src="{% static 'cards/' %}{{ card }}.png" alt="{{ card }}" class="card-img" />
-            {% empty %}
-              <p style="margin:0;">No cards on the board yet! (Pre-flop)</p>
+      <!-- $ value of one big blind. all amounts are stored in BBs, so the
+           chips filter multiplies by this to display dollars -->
+      {% with big_blind=2 %}
+      <div class="puzzle-layout">
+
+        <div class="table-wrapper">
+
+          <!-- The Table Surface (Center) -->
+          <div class="poker-table-surface">
+
+            <div class="board-cards">
+              {% for card in puzzle.board_cards %}
+                <!-- Assumes 'card' outputs exactly like 'ace_of_clubs' -->
+                <img src="{% static 'cards/' %}{{ card }}.png" alt="{{ card }}" class="card-img" />
+              {% empty %}
+                <p style="margin:0;">No cards on the board yet! (Pre-flop)</p>
+              {% endfor %}
+            </div>
+
+            <div class="pot-info">
+              <div>Pot: {{ puzzle.pot_size|chips:big_blind }}</div>
+              <div>To Call: {{ puzzle.amount_to_call|chips:big_blind }}</div>
+            </div>
+
+          </div>
+
+          <!-- The Players -->
+          <div class="player-seat seat-dealer{% if seats.dealer.folded %} is-folded{% endif %}">
+            {% if seats.dealer.position == 'BTN' %}<div class="dealer-chip">D</div>{% endif %}
+            <div class="seat-label">Player {{ seats.dealer.number }}</div>
+            <div class="seat-position">{{ seats.dealer.position }}</div>
+          </div>
+          <div class="player-seat seat-left-1{% if seats.left_1.folded %} is-folded{% endif %}">
+            {% if seats.left_1.position == 'BTN' %}<div class="dealer-chip">D</div>{% endif %}
+            <div class="seat-label">Player {{ seats.left_1.number }}</div>
+            <div class="seat-position">{{ seats.left_1.position }}</div>
+          </div>
+          <div class="player-seat seat-left-2{% if seats.left_2.folded %} is-folded{% endif %}">
+            {% if seats.left_2.position == 'BTN' %}<div class="dealer-chip">D</div>{% endif %}
+            <div class="seat-label">Player {{ seats.left_2.number }}</div>
+            <div class="seat-position">{{ seats.left_2.position }}</div>
+          </div>
+          <div class="player-seat seat-right-1{% if seats.right_1.folded %} is-folded{% endif %}">
+            {% if seats.right_1.position == 'BTN' %}<div class="dealer-chip">D</div>{% endif %}
+            <div class="seat-label">Player {{ seats.right_1.number }}</div>
+            <div class="seat-position">{{ seats.right_1.position }}</div>
+          </div>
+          <div class="player-seat seat-right-2{% if seats.right_2.folded %} is-folded{% endif %}">
+            {% if seats.right_2.position == 'BTN' %}<div class="dealer-chip">D</div>{% endif %}
+            <div class="seat-label">Player {{ seats.right_2.number }}</div>
+            <div class="seat-position">{{ seats.right_2.position }}</div>
+          </div>
+
+          <!-- Bet/raise/call amounts, moved in toward the pot  -->
+          {% if seats.dealer.street_actions %}
+            <div class="action-bubble action-bubble-dealer">
+              {% for action in seats.dealer.street_actions %}
+                <div class="seat-bet-badge">{{ action.action|capfirst }}{% if action.amount > 0 %} {{ action.amount|chips:big_blind }}{% endif %}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+          {% if seats.left_1.street_actions %}
+            <div class="action-bubble action-bubble-left-1">
+              {% for action in seats.left_1.street_actions %}
+                <div class="seat-bet-badge">{{ action.action|capfirst }}{% if action.amount > 0 %} {{ action.amount|chips:big_blind }}{% endif %}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+          {% if seats.left_2.street_actions %}
+            <div class="action-bubble action-bubble-left-2">
+              {% for action in seats.left_2.street_actions %}
+                <div class="seat-bet-badge">{{ action.action|capfirst }}{% if action.amount > 0 %} {{ action.amount|chips:big_blind }}{% endif %}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+          {% if seats.right_1.street_actions %}
+            <div class="action-bubble action-bubble-right-1">
+              {% for action in seats.right_1.street_actions %}
+                <div class="seat-bet-badge">{{ action.action|capfirst }}{% if action.amount > 0 %} {{ action.amount|chips:big_blind }}{% endif %}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+          {% if seats.right_2.street_actions %}
+            <div class="action-bubble action-bubble-right-2">
+              {% for action in seats.right_2.street_actions %}
+                <div class="seat-bet-badge">{{ action.action|capfirst }}{% if action.amount > 0 %} {{ action.amount|chips:big_blind }}{% endif %}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          <!-- The User (Bottom Middle) -->
+          <div class="player-seat seat-user">
+            {% if puzzle.hero_position == 'BTN' %}<div class="dealer-chip">D</div>{% endif %}
+            You<div class="seat-position">{{ puzzle.hero_position }}</div>
+            <div class="user-hand-info">
+              <img src="{% static 'cards/' %}{{ puzzle.hole_card_1 }}.png" alt="{{ puzzle.hole_card_1 }}" class="card-img" />
+              <img src="{% static 'cards/' %}{{ puzzle.hole_card_2 }}.png" alt="{{ puzzle.hole_card_2 }}" class="card-img" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Current state panel (right side) -->
+        <div class="state-panel">
+          <h5>Current State</h5>
+          <ul class="state-summary">
+            <li><span>Stakes</span><strong>{{ 0.5|chips:big_blind }} / {{ 1|chips:big_blind }}</strong></li>
+            <li><span>Your Position</span><strong>{{ puzzle.get_hero_position_display }}</strong></li>
+            <li><span>Pot Size</span><strong>{{ puzzle.pot_size|chips:big_blind }}</strong></li>
+            <li><span>To Call</span><strong>{{ puzzle.amount_to_call|chips:big_blind }}</strong></li>
+            <li><span>Breakeven Equity</span><strong>{{ puzzle.breakeven_equity }}%</strong></li>
+          </ul>
+
+          <h6>Action So Far</h6>
+          <div class="action-log">
+            {% regroup hand_history by street as street_list %}
+            {% for street in street_list %}
+              <div class="history-street">
+                {% if street.grouper == 'pf' %}Preflop
+                {% elif street.grouper == 'f' %}Flop
+                {% elif street.grouper == 't' %}Turn
+                {% elif street.grouper == 'r' %}River
+                {% else %}{{ street.grouper }}
+                {% endif %}
+              </div>
+              {% for action in street.list %}
+                <div class="history-action{% if action.player == puzzle.hero_player %} is-hero{% endif %}">
+                  <strong>{% if action.player == puzzle.hero_player %}You{% else %}Player {{ action.player_number }}{% endif %}</strong> {{ action.action|capfirst }}{% if action.amount > 0 %} {{ action.amount|chips:big_blind }}{% endif %}
+                </div>
+              {% endfor %}
             {% endfor %}
           </div>
-          
-          <div class="pot-info">
-            <div>Pot: ${{ puzzle.pot_size }}</div>
-            <div>To Call: ${{ puzzle.amount_to_call }}</div>
-          </div>
-
         </div>
 
-        <!-- The Players -->
-        <div class="player-seat seat-dealer">Dealer</div>
-        <div class="player-seat seat-left-1">Player 2</div>
-        <div class="player-seat seat-left-2">Player 3</div>
-        <div class="player-seat seat-right-1">Player 4</div>
-        <div class="player-seat seat-right-2">Player 5</div>
-        
-        <!-- The User (Bottom Middle) -->
-        <div class="player-seat seat-user">
-          You
-          <div class="user-hand-info">
-            <img src="{% static 'cards/' %}{{ puzzle.hole_card_1 }}.png" alt="{{ puzzle.hole_card_1 }}" class="card-img" />
-            <img src="{% static 'cards/' %}{{ puzzle.hole_card_2 }}.png" alt="{{ puzzle.hole_card_1 }}" class="card-img" />
+      </div>
+      {% endwith %}
+
+      <!-- Action buttons (bottom) -->
+      <div class="action-bar">
+        {% if attempt %}
+          <div class="result-banner {% if attempt.score == 100 %}result-correct{% else %}result-incorrect{% endif %}">
+            You chose <strong>{{ attempt.get_chosen_action_display }}</strong> &mdash;
+            correct answer was <strong>{{ puzzle.get_correct_action_display }}</strong>
+            ({{ attempt.score }}/100)
           </div>
-        </div>
+        {% else %}
+          <form method="post" class="action-form">
+            {% csrf_token %}
+            <button type="submit" name="action" value="F" class="action-btn btn-fold">Fold</button>
+            <button type="submit" name="action" value="C" class="action-btn btn-call">Call</button>
+            <button type="submit" name="action" value="R" class="action-btn btn-raise">Raise</button>
+          </form>
+        {% endif %}
       </div>
       <!--end ai code-->
 

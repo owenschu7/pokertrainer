@@ -29,6 +29,13 @@
 
         {% csrf_token %}
 
+        <label for="difficulty">Difficulty</label>
+        <select name="difficulty" id="difficulty">
+          <option value="E">Easy - Preflop</option>
+          <option value="M" selected>Medium - Flop</option>
+          <option value="H">Hard - River</option>
+        </select>
+
         <button type="submit" class="button">
           Generate New Puzzle
         </button>

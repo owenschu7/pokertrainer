@@ -1,13 +1,108 @@
 /* ai code - whole file */
 
+.puzzle-layout {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 24px;
+  max-width: 1100px;
+  margin: 40px auto 0;
+  font-family: sans-serif;
+}
+
 .table-wrapper {
   position: relative;
   width: 100%;
   max-width: 800px;
   height: 500px;
-  margin: 40px auto;
+  margin: 0;
+  flex-shrink: 0;
   font-family: sans-serif;
 }
+
+.state-panel {
+  width: 260px;
+  flex-shrink: 0;
+  background-color: #f7f7f7;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.state-panel h5 {
+  margin-top: 0;
+}
+
+.state-summary {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px 0;
+}
+
+.state-summary li {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  border-bottom: 1px solid #e5e5e5;
+  font-size: 0.9em;
+}
+
+.action-log {
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.history-street {
+  font-weight: bold;
+  font-size: 0.8em;
+  text-transform: uppercase;
+  color: #666;
+  margin-top: 10px;
+}
+
+.history-action {
+  font-size: 0.9em;
+  padding: 2px 0;
+}
+
+.history-action.is-hero {
+  color: #0d47a1;
+  font-weight: bold;
+}
+
+.action-bar {
+  display: flex;
+  justify-content: center;
+  margin: 24px auto 40px;
+  max-width: 1100px;
+}
+
+.action-form {
+  display: flex;
+  gap: 16px;
+}
+
+.action-btn {
+  font-size: 1.1em;
+  padding: 12px 32px;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  cursor: pointer;
+}
+
+.btn-fold { background-color: #b71c1c; }
+.btn-call { background-color: #1b5e20; }
+.btn-raise { background-color: #e65100; }
+
+.result-banner {
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 1.05em;
+}
+
+.result-correct { background-color: #dff5df; color: #1b5e20; }
+.result-incorrect { background-color: #fde3e3; color: #b71c1c; }
 
 .poker-table-surface {
   position: absolute;
@@ -25,6 +120,29 @@
   align-items: center;
   color: white;
   box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+  z-index: 0;
+}
+
+/* Dealer button ("D") chip, always rendered just to the left of whichever
+   seat currently holds the small blind. */
+.dealer-chip {
+  position: absolute;
+  top: 50%;
+  left: -20px;
+  transform: translateY(-50%);
+  width: 26px;
+  height: 26px;
+  background-color: #fff;
+  color: #000;
+  border: 2px solid #333;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 0.75em;
+  z-index: 4;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.4);
 }
 
 .player-seat {
@@ -35,12 +153,25 @@
   color: white;
   border-radius: 50%;
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
   text-align: center;
   font-size: 0.9em;
   border: 3px solid #ccc;
   z-index: 2;
+  transition: opacity 0.2s, filter 0.2s;
+}
+
+.seat-position {
+  font-size: 0.75em;
+  font-weight: bold;
+  opacity: 0.85;
+}
+
+.player-seat.is-folded {
+  opacity: 0.4;
+  filter: grayscale(80%);
 }
 
 /* 6 Player Positions */
@@ -78,5 +209,36 @@
   top: -85px; /* Raised to accommodate image height */
   display: flex;
   gap: 8px;
+  white-space: nowrap;
+}
+
+/* Bet/raise/call badges for the current street, moved in from each seat to
+   just inside the table rim (where the reference screenshot's arrows actually
+   landed - not the pot center). The `top`/`left` below mark where the first
+   badge starts; translate(-50%, 0) anchors that top-center point so a second
+   action for the same seat stacks directly below the first, not around it. */
+.action-bubble {
+  position: absolute;
+  transform: translate(-50%, 0);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  z-index: 3;
+}
+
+.action-bubble-dealer  { top: 25%; left: 50%; }
+.action-bubble-left-1  { top: 41%; left: 20%; }
+.action-bubble-left-2  { top: 66%; left: 20%; }
+.action-bubble-right-1 { top: 41%; left: 80%; }
+.action-bubble-right-2 { top: 66%; left: 80%; }
+
+.seat-bet-badge {
+  background-color: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  border: 1px solid #ffd700;
+  border-radius: 10px;
+  padding: 2px 8px;
+  font-size: 0.7em;
   white-space: nowrap;
 }

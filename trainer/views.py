@@ -2,7 +2,10 @@ from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 import random # for generating random cards to save to puzzle
 from decimal import Decimal # to use correct python decimals for floating point math
-from .models import Puzzle
+from .models import Puzzle, PuzzleAttempt
+from .hand_history import generate_hand_history, POSTFLOP_ORDER
+from .equity import calculate_equity_and_action
+from django.shortcuts import render, redirect, get_object_or_404
 
 # Create your views here.
 
@@ -15,23 +18,13 @@ def trainer_home_view(request):
 
 
 # builds a new instance of a puzzle, and redirects the to the game
-def generate_and_play_puzzle(request, chosen_difficulty='E'):
-
-    #INFO:
-    # this is where we generate a random puzzle based on the difficulty
-    # the difficulties will have a lot in common except for the complexity of the hand
-    # we dont determine the other players hand (their cards) nor do we increase/decrease the bet sizes they make because they have good hands.
-    # instead we focus on something called 'breakeven equity'
-    #   breakeven equity: a simple equation that returns a percentage
-    #   - this percentage tells us how much probability of getting another card to improve our hand is needed to make +EV calling decisions
-    #   - ex: breakeven equity = 8%
-    #         - if we have a 20% chance of getting a card to make a flush
-    #         > then we should call because 8 < 20
-    #         - if we have a 4% chance of getting a card to make a three of a kind
-    #         > then we should fold because 8 > 4
-    #
-    #  this is a good skill to have in poker; to figure out these numbers fast. This is what we are 'training'
-    #  we are not training to read the opponents range, nor figure out complex psycological 'reads' on the players.
+@login_required(login_url='/login/')
+def generate_and_play_puzzle(request):
+    # the difficulty is chosen by the user on trainer_home.html and submitted
+    # as part of the form POST. fall back to Medium if it's missing/invalid.
+    chosen_difficulty = request.POST.get('difficulty', 'M')
+    if chosen_difficulty not in Puzzle.DIFFICULTY:
+        chosen_difficulty = 'M'
 
     if request.method == 'POST':
         # create a deck with 52 cards
@@ -43,12 +36,8 @@ def generate_and_play_puzzle(request, chosen_difficulty='E'):
         # we only take 7 random cards. 2 for user, 5 for the board (some difficulties wont use all 7)
         dealt = random.sample(deck, 7) # randomly select 7 cards from the deck
 
-        # give 2 cards to the user
-        hole_cards = sorted(dealt[0:2]) 
-
-        # TODO: we need to generate the hand history, this part is tricky
-        # bets shall be chosen randomly (within reason)
-        # in the difficulties easy will give simple numbers, hard will have more bets the user needs to account for
+        # give 2 cards to the user, the other 5 cards will be for the board
+        hole_cards = sorted(dealt[0:2])
 
         #JSON representation for hand history.
         # we store everything we need to represent who bet, how much, what position they are in, and when.
@@ -119,46 +108,53 @@ def generate_and_play_puzzle(request, chosen_difficulty='E'):
         # bad users score should increase by more when they 'win'. but go down a little when they 'lose'
         # good users score should increase by a little when they 'win' and go down by a lot if they 'lose'
         # theres a better explaination for that somewhere else
-
-
+ 
         if chosen_difficulty == 'E':
             # Easy - Preflop, no cards on the board
             board_cards = []
-            # TODO: create a random senario for bets players have made in hand_history
-            # we can do this later
         elif chosen_difficulty == 'M':
             # medium - Flop, 3 cards on the board
             board_cards = sorted(dealt[2:5])
-            # TODO: create a random senario for bets players have made in hand_history
-
-
-
-
         else:
             # Hard - All 5 cards on the board
             board_cards = sorted(dealt[2:7])
-            # TODO: create a random senario for bets players have made in hand_history
-            # we can do this later
-            
-
-
-        # generate pot odds, equity here
-        # for now use these as placeholders
-
-        pot_size = Decimal('100.00')
-        equity = Decimal('0.00')
-        call_amount = Decimal('50.00')
-        calculated_action = 'C' # F - fold, C - call, R - raise
-        raise_amount = Decimal('0.00')
+                   
+        #INFO:
+        # this is where we generate a random puzzle based on the difficulty
+        # the difficulties will have a lot in common except for the complexity of the hand
+        # we dont determine the other players hand (their cards) nor do we increase/decrease the bet sizes they make because they have good hands.
+        # instead we focus on something called 'breakeven equity'
+        #   breakeven equity: a simple equation that returns a percentage based on peoples bet
+        #   - this percentage tells us how much probability of getting another card to improve our hand is needed to make +EV calling decisions
+        #   - ex: breakeven equity = 8%
+        #         - if we have a 20% chance of getting a card to make a flush
+        #         > then we should call because 8 < 20
+        #         - if we have a 4% chance of getting a card to make a three of a kind
+        #         > then we should fold because 8 > 4
+        #
+        #  this is a good skill to have in poker; to figure out these numbers fast. This is what we are 'training'
+        #  we are not training to read the opponents range, nor figure out complex psycological 'reads' on the players.
+        # generate_hand_history is in (hand_history.py)
+        scenario = generate_hand_history(chosen_difficulty)
+        # calculate_equity_and_action is in (equity.py)
+        result = calculate_equity_and_action(
+            hole_cards=hole_cards,
+            board_cards=board_cards,
+            pot_size=scenario['pot_size'],
+            amount_to_call=scenario['amount_to_call'],
+        )
 
         new_puzzle = Puzzle.objects.create(
             hole_card_1 = hole_cards[0],
             hole_card_2 = hole_cards[1],
             board_cards = board_cards,
-            pot_size = pot_size,
-            equity = equity,
-            amount_to_call = call_amount,
-            correct_action = calculated_action,
+            hero_position = scenario['hero_position'],
+            hero_player = scenario['hero_player'],
+            hand_history = scenario['hand_history'],
+            pot_size = scenario['pot_size'],
+            amount_to_call = scenario['amount_to_call'],
+            equity = result['equity'],
+            correct_action = result['correct_action'],
             difficulty = chosen_difficulty,
         )
 
@@ -168,11 +164,93 @@ def generate_and_play_puzzle(request, chosen_difficulty='E'):
     else:
         return redirect('trainer')
 
+# ai suggested
+# which street's actions should be shown on the table itself, per difficulty.
+# this is the street immediately leading up to the hero's decision point
+# (mirrors the target_street mapping in hand_history.generate_hand_history)
+CURRENT_STREET_BY_DIFFICULTY = {'E': 'pf', 'M': 'f', 'H': 'r'}
 
+# ai suggested
+# maps the 5 non-hero positions to the UI's fixed seat slots, going
+# clockwise around the table starting from the seat to hero's left
+UI_SEAT_SLOTS = ['left_2', 'left_1', 'dealer', 'right_1', 'right_2']
+
+# ai suggested
+# assigns each non-hero position a player number (1-5), going clockwise
+# starting from the seat to hero's left, so "Player 1" is always the
+# player seated directly to the user's left regardless of their position
+def _position_player_numbers(hero_position):
+    start = POSTFLOP_ORDER.index(hero_position)
+    rotated_positions = POSTFLOP_ORDER[start + 1:] + POSTFLOP_ORDER[:start]
+    return {position: number for number, position in enumerate(rotated_positions, start=1)}
+
+
+# ai suggested
+def _build_seats(puzzle, position_numbers):
+    folded_positions = {
+        action['position'] for action in puzzle.hand_history if action['action'] == 'fold'
+    }
+    rotated_positions = sorted(position_numbers, key=position_numbers.get)
+
+    # only show bet/call/raise/etc. badges for the street leading up to the
+    # hero's decision (e.g. medium hides preflop action, showing flop bets instead)
+    current_street = CURRENT_STREET_BY_DIFFICULTY.get(puzzle.difficulty, 'f')
+    street_actions_by_position = {}
+    for action in puzzle.hand_history:
+        if action['street'] == current_street:
+            street_actions_by_position.setdefault(action['position'], []).append(action)
+
+    return {
+        slot: {
+            'position': position,
+            'folded': position in folded_positions,
+            'number': position_numbers[position],
+            # ordered list of this street's actions for this seat; a player who
+            # acts more than once on the street (e.g. bets, then calls a raise)
+            # gets each action stacked below the previous one on the table
+            'street_actions': street_actions_by_position.get(position, []),
+        }
+        for slot, position in zip(UI_SEAT_SLOTS, rotated_positions)
+    }
+
+
+@login_required(login_url='/login/')
 def view_puzzle(request, puzzle_id):
-    puzzle = Puzzle.objects.get(id=puzzle_id)
+    # safely exit on a nonexistant puzzle
+    puzzle = get_object_or_404(Puzzle, id=puzzle_id)
 
-    context = {'puzzle': puzzle}
+    # Check if this user has already answered this puzzle
+    attempt = PuzzleAttempt.objects.filter(user=request.user, puzzle=puzzle).first()
+
+    if request.method == 'POST' and attempt is None:
+        chosen_action = request.POST.get('action')
+
+        # Only accept valid choices ('F', 'C', 'R')
+        if chosen_action in Puzzle.ActionChoices.values:
+            score = 100 if chosen_action == puzzle.correct_action else 0
+
+            PuzzleAttempt.objects.create(
+                user=request.user,
+                puzzle=puzzle,
+                chosen_action=chosen_action,
+                score=score,
+            )
+
+        # Redirect back to GET so refreshing the page doesn't re-submit the form
+        return redirect('view_puzzle', puzzle_id=puzzle.id)
+
+    position_numbers = _position_player_numbers(puzzle.hero_position)
+    hand_history = [
+        {**action, 'player_number': position_numbers.get(action['position'])}
+        for action in puzzle.hand_history
+    ]
+
+    context = {
+        'puzzle': puzzle,
+        'attempt': attempt,
+        'seats': _build_seats(puzzle, position_numbers),
+        'hand_history': hand_history,
+    }
     return render(request, 'trainer/play_puzzle.html', context)
 
 
