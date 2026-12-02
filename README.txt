@@ -2,14 +2,14 @@ CSCI 565 Final Project
 
 
 TODO:
-- Almost done: figure out a way to represent a puzzle as a model
-- need to store
-  - done: the difficulty
-  - done: the cards, 2 for the user, and at least 5 for the board
-  - done: the pot size
-  - the current bet/ amount to call
-  - done: pot odds/equity calculation (also need a way to calculate these when we generate the puzzle)
-  - the history of who bet before. (json)
+- leaderboard
+- stats page for individual users
+- touch up the ui
+- after a game is played update the score for that user.
+- make lessons (in a google doc or something, not in the actual admin page because when we deploy none of that will save, include basic html)
+- footer
+- make nav bar better
+- improve the puzzle ui
 
 
 --------APPS---------
