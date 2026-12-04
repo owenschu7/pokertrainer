@@ -1,5 +1,21 @@
 /* ai code - whole file */
+/* Restyled (Claude, AI-generated) to match the site theme in styles.css.
+   Pages must load styles.css BEFORE this file: the colors below use its
+   CSS variables (--bg-raised, --gold, --felt, ...). */
 
+/* ---------- undo styles.css rules that don't fit the game page ---------- */
+/* styles.css turns every direct <div> child of <main> into a panel; the
+   layout wrappers here should stay transparent */
+body > main > .puzzle-layout,
+body > main > .action-bar {
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+}
+
+/* ---------- layout ---------- */
 .puzzle-layout {
   display: flex;
   align-items: flex-start;
@@ -7,7 +23,6 @@
   gap: 24px;
   max-width: 1100px;
   margin: 40px auto 0;
-  font-family: sans-serif;
 }
 
 .table-wrapper {
@@ -16,21 +31,33 @@
   max-width: 800px;
   height: 500px;
   margin: 0;
-  flex-shrink: 0;
-  font-family: sans-serif;
+  flex-shrink: 1;     /* lets the table give up a few px inside main's padding */
+  min-width: 0;
 }
 
+/* ---------- current state panel ---------- */
 .state-panel {
   width: 260px;
   flex-shrink: 0;
-  background-color: #f7f7f7;
-  border: 1px solid #ddd;
-  border-radius: 10px;
+  background-color: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  color: var(--text);
   padding: 16px;
 }
 
 .state-panel h5 {
   margin-top: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  color: var(--gold);
+}
+
+.state-panel h6 {
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.8em;
 }
 
 .state-summary {
@@ -42,9 +69,19 @@
 .state-summary li {
   display: flex;
   justify-content: space-between;
-  padding: 4px 0;
-  border-bottom: 1px solid #e5e5e5;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
   font-size: 0.9em;
+  color: var(--text-muted);
+}
+
+/* cancel the gap styles.css adds between <main> list items */
+.state-summary li + li {
+  margin-top: 0;
+}
+
+.state-summary li strong {
+  color: var(--text);
 }
 
 .action-log {
@@ -56,7 +93,8 @@
   font-weight: bold;
   font-size: 0.8em;
   text-transform: uppercase;
-  color: #666;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
   margin-top: 10px;
 }
 
@@ -66,10 +104,11 @@
 }
 
 .history-action.is-hero {
-  color: #0d47a1;
+  color: var(--gold);
   font-weight: bold;
 }
 
+/* ---------- action buttons ---------- */
 .action-bar {
   display: flex;
   justify-content: center;
@@ -82,28 +121,55 @@
   gap: 16px;
 }
 
-.action-btn {
+/* ".action-form .action-btn" is more specific than styles.css's
+   button[type="submit"] rule, which would otherwise make every button gold */
+.action-form .action-btn {
   font-size: 1.1em;
+  font-weight: 600;
   padding: 12px 32px;
-  border: none;
+  border: 1px solid transparent;
   border-radius: 8px;
-  color: white;
+  color: #fff;
   cursor: pointer;
+  transition: filter 0.15s, box-shadow 0.15s, transform 0.15s;
 }
 
-.btn-fold { background-color: #b71c1c; }
-.btn-call { background-color: #1b5e20; }
-.btn-raise { background-color: #e65100; }
+.action-form .action-btn:hover {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
 
+.action-form .btn-fold  { background-color: var(--red);   border-color: var(--red); }
+.action-form .btn-call  { background-color: var(--felt);  border-color: var(--felt-light); }
+.action-form .btn-raise { background-color: var(--gold);  border-color: var(--gold); color: #14130f; }
+
+.action-form .btn-fold:hover  { box-shadow: 0 0 0 0.2rem rgba(217, 83, 79, 0.3); }
+.action-form .btn-call:hover  { box-shadow: 0 0 0 0.2rem rgba(76, 175, 122, 0.3); }
+.action-form .btn-raise:hover { box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.3); }
+
+.action-form .btn-fold:hover,
+.action-form .btn-call:hover {
+  color: #fff;
+}
+
+.action-form .btn-raise:hover {
+  background-color: var(--gold-light);
+  border-color: var(--gold-light);
+  color: #14130f;
+}
+
+/* ---------- result banner ---------- */
 .result-banner {
   padding: 12px 24px;
   border-radius: 8px;
   font-size: 1.05em;
+  border: 1px solid;
 }
 
-.result-correct { background-color: #dff5df; color: #1b5e20; }
-.result-incorrect { background-color: #fde3e3; color: #b71c1c; }
+.result-correct   { background-color: rgba(76, 175, 122, 0.12); color: var(--green); border-color: var(--green); }
+.result-incorrect { background-color: rgba(217, 83, 79, 0.12);  color: var(--red);   border-color: var(--red); }
 
+/* ---------- the table ---------- */
 .poker-table-surface {
   position: absolute;
   top: 50%;
@@ -111,15 +177,18 @@
   transform: translate(-50%, -50%);
   width: 75%;
   height: 60%;
-  background-color: #2e8b57; /* Felt green */
-  border: 12px solid #8b4513; /* Wooden brown edge */
+  background: radial-gradient(ellipse at center, var(--felt-light) 0%, var(--felt) 70%);
+  border: 12px solid #4a2f1a;   /* dark wood rim */
   border-radius: 200px / 100px; /* Makes it an oval */
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  color: white;
-  box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+  color: var(--text);
+  /* thin gold line inside the rim, plus the drop shadow */
+  box-shadow: inset 0 0 0 2px rgba(212, 175, 55, 0.55),
+              inset 0 0 40px rgba(0, 0, 0, 0.35),
+              0 12px 30px rgba(0, 0, 0, 0.5);
   z-index: 0;
 }
 
@@ -132,9 +201,9 @@
   transform: translateY(-50%);
   width: 26px;
   height: 26px;
-  background-color: #fff;
-  color: #000;
-  border: 2px solid #333;
+  background-color: var(--text);
+  color: #14130f;
+  border: 2px solid var(--gold);
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -145,12 +214,13 @@
   box-shadow: 0 2px 4px rgba(0,0,0,0.4);
 }
 
+/* ---------- seats ---------- */
 .player-seat {
   position: absolute;
   width: 70px;
   height: 70px;
-  background-color: #333;
-  color: white;
+  background-color: var(--bg-raised-2);
+  color: var(--text);
   border-radius: 50%;
   display: flex;
   flex-direction: column;
@@ -158,7 +228,8 @@
   align-items: center;
   text-align: center;
   font-size: 0.9em;
-  border: 3px solid #ccc;
+  border: 3px solid var(--border);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
   z-index: 2;
   transition: opacity 0.2s, filter 0.2s;
 }
@@ -166,7 +237,7 @@
 .seat-position {
   font-size: 0.75em;
   font-weight: bold;
-  opacity: 0.85;
+  color: var(--text-muted);
 }
 
 .player-seat.is-folded {
@@ -176,12 +247,17 @@
 
 /* 6 Player Positions */
 .seat-dealer  { top: 0; left: 50%; transform: translateX(-50%); }
-.seat-user    { bottom: 0; left: 50%; transform: translateX(-50%); background-color: #0d47a1; border-color: #ffd700; }
+.seat-user    { bottom: 0; left: 50%; transform: translateX(-50%); background-color: var(--felt); border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.25), 0 4px 10px rgba(0, 0, 0, 0.4); }
 .seat-left-1  { top: 20%; left: 0; }
 .seat-left-2  { bottom: 20%; left: 0; }
 .seat-right-1 { top: 20%; right: 0; }
 .seat-right-2 { bottom: 20%; right: 0; }
 
+.seat-user .seat-position {
+  color: var(--gold);
+}
+
+/* ---------- cards and pot ---------- */
 .board-cards {
   display: flex;
   gap: 8px;
@@ -193,13 +269,14 @@
   width: 50px;
   height: auto;
   border-radius: 4px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.5);
 }
 
 .pot-info {
   text-align: center;
   font-size: 1rem;
-  background: rgba(0, 0, 0, 0.4);
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(212, 175, 55, 0.35);
   padding: 8px 16px;
   border-radius: 8px;
 }
@@ -234,11 +311,28 @@
 .action-bubble-right-2 { top: 66%; left: 80%; }
 
 .seat-bet-badge {
-  background-color: rgba(0, 0, 0, 0.5);
-  color: #fff;
-  border: 1px solid #ffd700;
+  background-color: rgba(0, 0, 0, 0.55);
+  color: var(--text);
+  border: 1px solid var(--gold);
   border-radius: 10px;
   padding: 2px 8px;
   font-size: 0.7em;
   white-space: nowrap;
+}
+
+/* ---------- trainer home: difficulty dropdown ---------- */
+/* styles.css has no <select> rule, so it would stay browser-white */
+body > main select {
+  background-color: var(--bg-raised-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  margin: 0 0.75rem 0 0.5rem;
+}
+
+body > main select:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.2);
+  outline: none;
 }

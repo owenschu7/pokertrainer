@@ -1,0 +1,437 @@
+/* ============================================================
+   AI-generated (Claude) - whole file
+   Site-wide theme for Poker Trainer.
+   Pages load this after Bootstrap 4 (bootstrap.html), so these
+   rules override Bootstrap defaults.
+   Written to style the current markup: plain <header>, <main>,
+   <footer> elements and the navbar in navigation.html.
+   ============================================================ */
+
+/* ---------- theme colors (change these to re-theme the site) ---------- */
+:root {
+  --bg:          #0e1512;   /* page background, near-black green */
+  --bg-raised:   #16211c;   /* panels, cards */
+  --bg-raised-2: #1d2b25;   /* hover, inputs */
+  --border:      #2a3b33;
+  --felt:        #1f6f4a;   /* poker felt green */
+  --felt-light:  #2e8b57;
+  --gold:        #d4af37;   /* accent */
+  --gold-light:  #e9c95c;
+  --text:        #e8e4d8;   /* warm off-white */
+  --text-muted:  #9aa69f;
+  --red:         #d9534f;   /* hearts/diamonds, -EV */
+  --green:       #4caf7a;   /* +EV */
+  --radius:      12px;
+  --shadow:      0 8px 24px rgba(0, 0, 0, 0.35);
+  --content-width: 1100px;
+}
+
+/* ---------- base ---------- */
+html, body {
+  height: 100%;
+}
+
+body {
+  display: flex;
+  flex-direction: column;          /* keeps footer at the bottom on short pages */
+  background-color: var(--bg);
+  background-image: radial-gradient(ellipse at top, rgba(31, 111, 74, 0.20), transparent 60%);
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  line-height: 1.6;
+}
+
+h1, h2, h3 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+  color: var(--text);
+}
+
+h4, h5, h6 {
+  font-weight: 600;
+  color: var(--text);
+}
+
+a {
+  color: var(--gold);
+}
+
+a:hover {
+  color: var(--gold-light);
+}
+
+hr {
+  border-top-color: var(--border);
+}
+
+::selection {
+  background: var(--gold);
+  color: #111;
+}
+
+/* ---------- page sections (plain <header>, <main>, <footer> in the templates) ---------- */
+body > header,
+body > main {
+  width: 100%;
+  max-width: var(--content-width);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}
+
+/* page title area */
+body > header {
+  padding-top: 2.75rem;
+  padding-bottom: 1.5rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+body > header h1 {
+  font-size: 2.5rem;
+  margin-bottom: 0.4rem;
+}
+
+body > header h1::before {
+  content: "\2660";                /* spade symbol before each page title */
+  color: var(--gold);
+  font-size: 0.7em;
+  margin-right: 0.6rem;
+  vertical-align: 0.12em;
+}
+
+body > header p {
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  margin-bottom: 0;
+}
+
+/* page content */
+body > main {
+  flex: 1 0 auto;
+  padding-bottom: 3rem;
+}
+
+body > main > p {
+  font-size: 1.05rem;
+  max-width: 46rem;
+}
+
+body > main > div {
+  background-color: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.75rem;
+  margin-bottom: 1.5rem;
+}
+
+body > main h4 {
+  margin-bottom: 1rem;
+}
+
+/* footer */
+body > footer {
+  flex-shrink: 0;
+  margin-top: auto;
+  border-top: 1px solid var(--border);
+  background: rgba(10, 16, 13, 0.92);
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  text-align: center;
+  padding: 1.25rem;
+}
+
+body > footer p {
+  margin: 0;
+}
+
+body > footer p::before {
+  content: "\2660  \2665  \2663  \2666";   /* card suits */
+  display: block;
+  color: var(--gold);
+  letter-spacing: 0.3em;
+  margin-bottom: 0.25rem;
+}
+
+/* ---------- navbar (navigation.html) ---------- */
+.navbar {
+  background: rgba(10, 16, 13, 0.92) !important;   /* overrides Bootstrap's bg-light */
+  border-bottom: 1px solid var(--border);
+  padding: 0.75rem 1.5rem;
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  backdrop-filter: blur(6px);
+}
+
+.navbar .navbar-brand,
+.navbar-light .navbar-brand,
+.navbar-light .navbar-brand:hover {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+  font-size: 1.35rem;
+  color: var(--text);
+}
+
+.navbar .navbar-brand::before {
+  content: "\2660";
+  color: var(--gold);
+  margin-right: 0.4rem;
+}
+
+/* the navbar has no toggle button, so keep links visible on every screen size */
+.navbar .navbar-collapse {
+  display: flex !important;
+  flex-basis: auto;
+}
+
+.navbar .navbar-nav {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  width: 100%;
+}
+
+.navbar-light .navbar-nav .nav-link,
+.navbar .nav-link {
+  color: var(--text-muted);
+  font-weight: 500;
+  padding: 0.45rem 0.85rem;
+  border-radius: 8px;
+  transition: color 0.15s, background-color 0.15s;
+}
+
+.navbar-light .navbar-nav .nav-link:hover,
+.navbar-light .navbar-nav .nav-link:focus,
+.navbar .nav-link:hover {
+  color: var(--gold);
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+.navbar-light .navbar-nav .active > .nav-link {
+  color: var(--gold);
+}
+
+/* login/logout and admin links sit on the right */
+.navbar .navbar-nav > li:nth-last-child(2) {
+  margin-left: auto;
+}
+
+/* logout/login link styled as an outlined gold button */
+.navbar .navbar-nav > li:nth-last-child(2) .nav-link {
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  margin-left: 0.25rem;
+}
+
+.navbar .navbar-nav > li:nth-last-child(2) .nav-link:hover {
+  background-color: var(--gold);
+  color: #14130f;
+}
+
+/* ---------- lists (lessons list) ---------- */
+body > main ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+body > main ul li + li {
+  margin-top: 0.6rem;
+}
+
+body > main ul li a {
+  display: block;
+  padding: 0.9rem 1.2rem;
+  background-color: var(--bg-raised-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-weight: 500;
+  text-decoration: none;
+  transition: transform 0.15s, border-color 0.15s;
+}
+
+body > main ul li a::after {
+  content: "\2192";               /* right arrow */
+  float: right;
+  color: var(--text-muted);
+}
+
+body > main ul li a:hover {
+  transform: translateX(4px);
+  border-color: var(--gold);
+  color: var(--gold);
+  text-decoration: none;
+}
+
+/* ---------- lesson detail page (lesson body is raw html from admin) ---------- */
+body > h1 {
+  max-width: var(--content-width);
+  width: 100%;
+  margin: 2.75rem auto 1.5rem;
+  padding: 0 1.25rem;
+  font-size: 2.4rem;
+}
+
+body > p,
+body > h2,
+body > h3,
+body > ul,
+body > ol,
+body > table,
+body > blockquote,
+body > a {
+  max-width: var(--content-width);
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}
+
+body > a {
+  margin-bottom: 3rem;
+}
+
+/* ---------- buttons ---------- */
+.btn,
+.button,
+button[type="submit"],
+input[type="submit"] {
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.btn-primary,
+.button,
+button[type="submit"],
+input[type="submit"] {
+  background-color: var(--gold);
+  border: 1px solid var(--gold);
+  color: #14130f;
+  padding: 0.6rem 1.3rem;
+  cursor: pointer;
+  transition: background-color 0.15s, box-shadow 0.15s;
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.button:hover,
+button[type="submit"]:hover,
+input[type="submit"]:hover {
+  background-color: var(--gold-light);
+  border-color: var(--gold-light);
+  color: #14130f;
+  box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.3);
+}
+
+.btn-outline-gold {
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  background: transparent;
+}
+
+.btn-outline-gold:hover {
+  background-color: var(--gold);
+  color: #14130f;
+}
+
+/* ---------- panels / cards ---------- */
+.panel,
+.card,
+.jumbotron {
+  background-color: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  color: var(--text);
+}
+
+.panel {
+  padding: 1.75rem;
+}
+
+/* ---------- forms ---------- */
+label {
+  color: var(--text);
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+.form-control,
+.form-control:focus,
+input[type="text"],
+input[type="email"],
+input[type="password"] {
+  background-color: var(--bg-raised-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 8px;
+}
+
+.form-control:focus,
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.2);
+  outline: none;
+}
+
+.form-text,
+.text-muted {
+  color: var(--text-muted) !important;
+}
+
+.invalid-feedback,
+.errorlist {
+  color: var(--red);
+}
+
+/* ---------- tables (for the leaderboard / stats pages later) ---------- */
+.table {
+  color: var(--text);
+}
+
+.table thead th {
+  border-bottom: 2px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.table td,
+.table th {
+  border-top-color: var(--border);
+}
+
+.table-hover tbody tr:hover {
+  background-color: var(--bg-raised-2);
+  color: var(--text);
+}
+
+/* ---------- helpers ---------- */
+.text-gold   { color: var(--gold) !important; }
+.text-ev-pos { color: var(--green) !important; }
+.text-ev-neg { color: var(--red) !important; }
+
+/* ---------- small screens ---------- */
+@media (max-width: 767px) {
+  body > header h1,
+  body > h1 {
+    font-size: 1.9rem;
+  }
+
+  .navbar {
+    padding: 0.6rem 1rem;
+  }
+
+  .navbar .navbar-nav > li:nth-last-child(2) {
+    margin-left: 0;
+  }
+}
