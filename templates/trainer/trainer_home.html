@@ -8,7 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="{% static 'styles.css' %}" />
     <link rel="stylesheet" href="{% static 'trainer.css' %}" />
-    <title>Lessons - Poker Trainer</title>
+    <title>Trainer - Poker Trainer</title>
   </head>
 
   <body>
@@ -20,35 +20,93 @@
     </header>
 
     <main>
-      <div>
-        <h4>Learn Poker Strategy here. Step by Step</h4>
-          <a href="{% url 'lessons' %}"><p>Go to Lessons</p></a>
+
+      <!-- one row split into two halves: play + stats on the left,
+           the lessons card on the right -->
+      <div class="home-layout">
+
+        <div class="home-col">
+
+          <!-- play a new puzzle -->
+          <div class="panel">
+            <h4>Play a Puzzle</h4>
+            <form action="{% url 'generate_puzzle' %}" method="POST">
+
+              {% csrf_token %}
+
+              <label for="difficulty">Difficulty</label>
+              <select name="difficulty" id="difficulty">
+                <option value="E">Easy - Preflop</option>
+                <option value="M" selected>Medium - Flop</option>
+                <option value="H">Hard - River</option>
+              </select>
+
+              <button type="submit" class="button">
+                Generate New Puzzle
+              </button>
+            </form>
+          </div>
+
+          <!-- stats summary. the full history lives on the stats page -->
+          <div class="panel">
+            <h4>Your Stats</h4>
+
+            {% if summary.played %}
+              <div class="stat-tiles stat-tiles-compact">
+                <div class="stat-tile">
+                  <span class="stat-value text-gold">{{ summary.accuracy }}%</span>
+                  <span class="stat-label">Score</span>
+                </div>
+                <div class="stat-tile">
+                  <span class="stat-value">{{ summary.played }}</span>
+                  <span class="stat-label">Played</span>
+                </div>
+                <div class="stat-tile">
+                  <span class="stat-value text-ev-pos">{{ summary.won }}</span>
+                  <span class="stat-label">Won</span>
+                </div>
+                <div class="stat-tile">
+                  <span class="stat-value text-ev-neg">{{ summary.lost }}</span>
+                  <span class="stat-label">Lost</span>
+                </div>
+              </div>
+
+              <h6 class="stat-subhead">Last {{ recent_attempts|length }} Games</h6>
+              <div class="game-list">
+                {% for attempt in recent_attempts %}
+                  {% include "trainer/_game_row.html" %}
+                {% endfor %}
+              </div>
+
+              <a href="{% url 'stats' %}">View full stats &amp; game history</a>
+
+            {% else %}
+              <p class="stat-hint">
+                You have not played a puzzle yet. Generate one above and your
+                score, record and game history will start building here.
+              </p>
+            {% endif %}
+          </div>
+
+        </div>
+
+        <div class="home-col">
+
+          <!-- lessons -->
+          <div class="panel">
+            <h4>Learn Poker Strategy here. Step by Step</h4>
+            <p class="stat-hint">
+              Not sure why a call is right? The lessons walk through pot odds,
+              outs and breakeven equity from the beginning.
+            </p>
+            <a href="{% url 'lessons' %}">Go to Lessons</a>
+          </div>
+
+        </div>
+
       </div>
-
-
-      <form action="{% url 'generate_puzzle' %}" method="POST">
-
-        {% csrf_token %}
-
-        <label for="difficulty">Difficulty</label>
-        <select name="difficulty" id="difficulty">
-          <option value="E">Easy - Preflop</option>
-          <option value="M" selected>Medium - Flop</option>
-          <option value="H">Hard - River</option>
-        </select>
-
-        <button type="submit" class="button">
-          Generate New Puzzle
-        </button>
-      </form>
-
-
     </main>
-
-    <footer>
-      <p>&copy; 2026 Your Name</p>
-    </footer>
-
+    {% include "footer.html" %}
     <!-- Optional: Link to an external JavaScript file -->
     <!-- <script src="script.js"></script> -->
   </body>

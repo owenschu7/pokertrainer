@@ -1,94 +1,77 @@
 <!DOCTYPE html>
 <html lang="en">
-
-  <head>
-    {% load static %}
-    {% include "bootstrap.html" %}
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="{% static 'styles.css' %}" />
-    <title>About us</title>
-  </head>
-
-  <body>
-    {% include "navigation.html" %}
-
-    <header>
-      <h1>About</h1>
-    </header>
-
-    <main>
-      <div>
-        <h4>Website Use</h4>
-        <p>
-          This website's goal is to provide a place where you can learn poker and
-          work through training lessons to be able to improve your skills. Whether
-          this is your first time ever playing poker or you've been playing for years, 
-          we hope that our lessons help you build a better understanding
-          of what decisions are the best to make in different scenarios. Although
-          some of the major aspects of poker, that being the ability to read body
-          language, make bluffs, and foresee implied odds aren't possible to
-          replicate in a website format, this platform aims to improve your
-          fundamentals of the game.
-        </p>
-      </div>
-
-      <div>
-        <h4>How To Use The Trainer</h4>
-        <ol>
-          <li>Log in or sign up for an account.</li>
-          <li>
-            Open the Training Arena and pick one of the three difficulty settings: Easy (preflop), Medium
-            (flop), or Hard (river).
-          </li>
-          <li>
-            Click Generate New Puzzle. You're dealt two cards at a six-player
-            table, with the board and the betting so far shown.
-          </li>
-          <li>
-            Check the Current State panel for the pot size, the amount to call,
-            and the breakeven equity.
-          </li>
-          <li>Choose Fold, Call, or Raise.</li>
-          <li>
-            You'll see if your choice matched the correct answer and be given a score out of 100.
-          </li>
-        </ol>
-      </div>
-
-      <div>
-        <h4>The Idea Behind The Trainer: +EV vs. -EV</h4>
-        <p>
-          In poker, you can make the right choice and still lose the hand, or make
-          a bad choice and get lucky. Over many hands, though, good
-          decisions win money and bad ones lose it. Poker players call this
-          expected value: a decision is +EV if it makes money in the long run.
-          That's why the trainer never shows you how a hand turns out. Each puzzle
-          asks "given the pot and the bet you're facing, is calling worth it?" We
-          compare how often your hand is likely to win against how often it needs
-          to win, and score your choice.
-        </p>
-      </div>
-
-
-      <div>
-        <h4>Contributors</h4>
-        <p>
-	Website created by: Nathan Ueberschaer, Nicolas McDonald and Owen Schumacher
-	for our CSCI 565 final project.
-        </p>
-
-	<p>
-	Stack Used: Django, SQLite, Bootstrap
-	</p>
-      </div>
-    </main>
-
-    <footer>
-      <p>&copy; 2026 Your Name</p>
-    </footer>
-
-    <!-- Optional: Link to an external JavaScript file -->
-    <!-- <script src="script.js"></script> -->
-  </body>
+    <head>
+        {% load static %}
+        {% include "bootstrap.html" %}
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="{% static 'styles.css' %}" />
+        <title>About us</title>
+    </head>
+    <body>
+        {% include "navigation.html" %}
+        <header>
+            <h1>About</h1>
+        </header>
+        <main>
+            <div>
+                <h4>Website Use</h4>
+                <p>
+                    This website's goal is to provide a place where you can learn poker and
+                    work through training lessons to be able to improve your skills. Whether
+                    this is your first time ever playing poker or you've been playing for years,
+                    we hope that our lessons help you build a better understanding
+                    of what decisions are the best to make in different scenarios. Although
+                    some of the major aspects of poker, that being the ability to read body
+                    language, make bluffs, and foresee implied odds aren't possible to
+                    replicate in a website format, this platform aims to improve your
+                    fundamentals of the game.
+                </p>
+            </div>
+            <div>
+                <h4>How To Use The Trainer</h4>
+                <ol>
+                    <li>Log in or sign up for an account.</li>
+                    <li>
+                        Open the Training Arena and pick one of the three difficulty settings: Easy (preflop), Medium
+                        (flop), or Hard (river).
+                    </li>
+                    <li>
+                        Click Generate New Puzzle. You're dealt two cards at a six-player
+                        table, with the board and the betting so far shown.
+                    </li>
+                    <li>
+                        Check the Current State panel for the pot size, the amount to call,
+                        and the breakeven equity.
+                    </li>
+                    <li>Choose Fold, Call, or Raise.</li>
+                    <li>You'll see if your choice matched the correct answer and be given a score out of 100.</li>
+                </ol>
+            </div>
+            <div>
+                <h4>The Idea Behind The Trainer: +EV vs. -EV</h4>
+                <p>
+                    In poker, you can make the right choice and still lose the hand, or make
+                    a bad choice and get lucky. Over many hands, though, good
+                    decisions win money and bad ones lose it. Poker players call this
+                    expected value: a decision is +EV if it makes money in the long run.
+                    That's why the trainer never shows you how a hand turns out. Each puzzle
+                    asks "given the pot and the bet you're facing, is calling worth it?" We
+                    compare how often your hand is likely to win against how often it needs
+                    to win, and score your choice.
+                </p>
+            </div>
+            <div>
+                <h4>Contributors</h4>
+                <p>
+                    Website created by: Nathan Ueberschaer, Nicolas McDonald and Owen Schumacher
+                    for our CSCI 565 final project.
+                </p>
+                <p>Stack Used: Django, SQLite, Bootstrap</p>
+            </div>
+        </main>
+        {% include "footer.html" %}
+        <!-- Optional: Link to an external JavaScript file -->
+        <!-- <script src="script.js"></script> -->
+    </body>
 </html>

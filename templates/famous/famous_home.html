@@ -1,35 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
-
-  <head>
-    {% load static %}
-    {% include "bootstrap.html" %}
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="{% static 'styles.css' %}" />
-    <title>Famous Hands - Poker Trainer</title>
-  </head>
-
-  <body>
-    {% include "navigation.html" %}
-
-    <header>
-      <h1>Famous Hands</h1>
-      <p>Step through famous hands from poker history.</p>
-    </header>
-
-    <main>
-      <div>
-        <h4>Coming Soon</h4>
-        <p>This feature may be implemented in a future update.</p>
-      </div>
-    </main>
-
-    <footer>
-      <p>&copy; 2026 Your Name</p>
-    </footer>
-
-    <!-- Optional: Link to an external JavaScript file -->
-    <!-- <script src="script.js"></script> -->
-  </body>
+    <head>
+        {% load static %}
+        {% include "bootstrap.html" %}
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="{% static 'styles.css' %}" />
+        <title>Famous Hands - Poker Trainer</title>
+    </head>
+    <body>
+        {% include "navigation.html" %}
+        <header>
+            <h1>Famous Hands</h1>
+            <p>Step through famous hands from poker history.</p>
+        </header>
+        <main>
+            <div>
+                <h4>Coming Soon</h4>
+                <p>This feature may be implemented in a future update.</p>
+            </div>
+        </main>
+        {% include "footer.html" %}
+        <!-- Optional: Link to an external JavaScript file -->
+        <!-- <script src="script.js"></script> -->
+    </body>
 </html>
