@@ -88,22 +88,82 @@ def count_outs(hole_cards, board_cards):
     return len(out_cards)
 
 
+# Rough chance that an already-made hand of each tier is still the best hand
+# at showdown. count_outs() only measures the chance of IMPROVING, which is
+# the right question for a drawing hand and the wrong one for a made hand: a
+# flopped straight has almost nothing left to improve to, so an outs-based
+# number would call it 0% equity and tell the user to fold it. These act as a
+# floor under the outs number so a made hand is never valued at zero.
+# They are deliberate approximations - this app grades pot-odds decisions, it
+# does not try to model what the opponents are actually holding.
+MADE_HAND_EQUITY = {
+    1: Decimal('48'),   # one pair
+    2: Decimal('70'),   # two pair
+    3: Decimal('82'),   # three of a kind
+    4: Decimal('88'),   # straight
+    5: Decimal('93'),   # flush
+    6: Decimal('97'),   # full house
+    7: Decimal('99'),   # four of a kind
+}
+
+# A raise is only the right answer when Hero has already MADE a hand that is
+# clearly best AND is beating the price by a wide margin. Both have to hold.
+# The raise is deliberately judged on made-hand equity rather than total
+# equity: a big draw can show 60% through the Rule of 4, but count_outs()
+# treats every tier improvement as a full out (pairing a 2 counts the same as
+# hitting the flush), so draw numbers are too soft to raise on. Semi-bluffing
+# a draw is a more advanced idea than this trainer is grading anyway.
+RAISE_EQUITY_FLOOR = Decimal('60')    # the made hand must be the clear favourite
+RAISE_ODDS_MULTIPLE = Decimal('2')    # and be beating the price by 2x
+
+
+def made_hand_equity(hole_cards, board_cards):
+    """
+    Returns the floor equity for the hand Hero has already made, or 0 if Hero
+    has not made anything his own cards are responsible for.
+    """
+    if not board_cards:
+        # preflop: there is no made hand yet
+        return Decimal('0')
+
+    hero_tier = _hand_tier(hole_cards + board_cards)
+
+    # the board on its own counts for nothing. without this check a hero
+    # holding 2c 7h on a Kd Kh 4s board would read as "one pair" and be
+    # credited for a pair that every other player at the table also has.
+    if hero_tier <= _hand_tier(board_cards):
+        return Decimal('0')
+
+    return MADE_HAND_EQUITY.get(hero_tier, Decimal('0'))
+
+
 def calculate_equity_and_action(hole_cards, board_cards, pot_size, amount_to_call):
     """
-    Calculates Hero's approximate equity (%) using the Rule of 4 (flop) / Rule of 2 (turn)
-    and compares it against breakeven equity to return ('C' or 'F').
+    Calculates Hero's approximate equity (%) and compares it against breakeven
+    equity to return 'R' (raise), 'C' (call) or 'F' (fold).
+
+    Equity is the better of two estimates:
+      - drawing equity, from the outs count via the Rule of 4 / Rule of 2
+      - the made-hand floor, for a hand that is already good
+    Taking the max means a draw is valued on what it can become and a made
+    hand on what it already is, instead of every made hand reading as 0%.
     """
     outs = count_outs(hole_cards, board_cards)
 
     if len(board_cards) == 3:
         # Flop: 2 cards to come -> Rule of 4 (capped at 100%)
-        equity_pct = min(Decimal(outs * 4), Decimal('100.00'))
+        draw_equity = min(Decimal(outs * 4), Decimal('100.00'))
     elif len(board_cards) == 4:
         # Turn: 1 card to come -> Rule of 2
-        equity_pct = min(Decimal(outs * 2), Decimal('100.00'))
+        draw_equity = min(Decimal(outs * 2), Decimal('100.00'))
     else:
-        # Preflop or River fallback
-        equity_pct = Decimal('0.00')
+        # Preflop (no board yet) and the river (no cards left to come) have
+        # no drawing equity. On the river the made-hand floor below is the
+        # whole story; preflop there is nothing to measure at all.
+        draw_equity = Decimal('0.00')
+
+    made_equity = made_hand_equity(hole_cards, board_cards)
+    equity_pct = max(draw_equity, made_equity)
 
     total_pot = pot_size + amount_to_call
     breakeven = (
@@ -112,7 +172,12 @@ def calculate_equity_and_action(hole_cards, board_cards, pot_size, amount_to_cal
         else Decimal('0.00')
     )
 
-    correct_action = 'C' if equity_pct >= breakeven else 'F'
+    if made_equity >= RAISE_EQUITY_FLOOR and made_equity >= breakeven * RAISE_ODDS_MULTIPLE:
+        correct_action = 'R'
+    elif equity_pct >= breakeven:
+        correct_action = 'C'
+    else:
+        correct_action = 'F'
 
     return {
         'outs': outs,
