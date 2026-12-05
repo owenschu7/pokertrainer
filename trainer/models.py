@@ -79,14 +79,24 @@ class Puzzle(models.Model):
 # lets us differentiate between the actual puzzle, and the users who played it
 # this is where we can access the users score in their stats or the leaderboard page
 class PuzzleAttempt(models.Model):
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
-    puzzle = models.ForeignKey(Puzzle, on_delete=models.CASCADE)
+    # related_name lets us walk the link backwards from a user:
+    # request.user.attempts.all() -> every attempt this user has made.
+    # without it django would name the accessor 'puzzleattempt_set'
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='attempts',
+    )
+    puzzle = models.ForeignKey(Puzzle, on_delete=models.CASCADE, related_name='attempts')
     chosen_action = models.CharField(max_length=1, choices=Puzzle.ActionChoices.choices)
     score = models.PositiveSmallIntegerField(default=0)  # 0 to 100
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         unique_together = ('user', 'puzzle')  # One graded attempt per user per puzzle
+        # newest attempt first, so the stats page's game list is already in the
+        # order we want to show it (most recent game at the top)
+        ordering = ['-created_at']
 
     def __str__(self):
         return f"{self.user} - Puzzle {self.puzzle.id} ({self.score}/100)"

@@ -1,0 +1,39 @@
+<!--has ai generated code-->
+<!-- one row of the game log on the stats page. included in a loop by
+     stats.html and trainer_home.html, both of which set `attempt`.
+     {% load %} is not inherited from the including template, so static
+     has to be loaded again here. -->
+{% load static %}
+
+<a class="game-row {% if attempt.score == 100 %}is-win{% else %}is-loss{% endif %}"
+   href="{% url 'view_puzzle' attempt.puzzle.id %}">
+
+  <!-- score on the left, green if they got it right -->
+  <span class="game-score">{{ attempt.score }}</span>
+
+  <span class="game-cards">
+    <img src="{% static 'cards/' %}{{ attempt.puzzle.hole_card_1 }}.png"
+         alt="{{ attempt.puzzle.hole_card_1 }}" class="card-img-sm" />
+    <img src="{% static 'cards/' %}{{ attempt.puzzle.hole_card_2 }}.png"
+         alt="{{ attempt.puzzle.hole_card_2 }}" class="card-img-sm" />
+  </span>
+
+  <span class="game-meta">
+    <span class="game-decision">
+      You chose <strong>{{ attempt.get_chosen_action_display }}</strong> &mdash;
+      {% if attempt.score == 100 %}
+        correct
+      {% else %}
+        correct was <strong>{{ attempt.puzzle.get_correct_action_display }}</strong>
+      {% endif %}
+    </span>
+    <span class="game-sub">
+      {{ attempt.puzzle.get_difficulty_display }}
+      &middot; {{ attempt.puzzle.get_hero_position_display }}
+      &middot; {{ attempt.puzzle.equity }}% equity vs {{ attempt.puzzle.breakeven_equity }}% needed
+    </span>
+  </span>
+
+  <span class="game-date">{{ attempt.created_at|date:"M j, Y" }}</span>
+
+</a>

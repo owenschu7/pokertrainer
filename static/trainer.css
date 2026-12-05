@@ -336,3 +336,281 @@ body > main select:focus {
   box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.2);
   outline: none;
 }
+
+/* ============================================================
+   ai code - trainer home dashboard + stats page
+   ============================================================ */
+
+/* ---------- trainer home: two-column dashboard ---------- */
+/* styles.css turns every direct <div> child of <main> into a panel, so the
+   layout wrapper has to be flattened the same way .puzzle-layout is above */
+body > main > .home-layout {
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+}
+
+.home-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+
+/* both halves share the row evenly; min-width:0 lets them shrink inside
+   main's padding instead of overflowing */
+.home-col {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* the cards stacked inside each half */
+.home-col > .panel + .panel {
+  margin-top: 1.5rem;
+}
+
+.home-col .panel h4 {
+  margin-top: 0;
+}
+
+/* ---------- stat tiles ---------- */
+.stat-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.stat-tile {
+  flex: 1 1 110px;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-raised-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  text-align: center;
+}
+
+.stat-value {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.stat-label {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.stat-sub {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+/* the home page version sits in half the width, so it needs smaller tiles */
+.stat-tiles-compact .stat-tile {
+  flex: 1 1 70px;
+  padding: 0.6rem 0.5rem;
+}
+
+.stat-tiles-compact .stat-value {
+  font-size: 1.35rem;
+}
+
+/* ---------- breakdown tables ---------- */
+.stat-breakdowns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.stat-breakdowns > .panel {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.stat-breakdowns > .panel h4 {
+  margin-top: 0;
+}
+
+.stat-table {
+  margin-bottom: 0;
+}
+
+.stat-table td {
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-hint {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.stat-subhead {
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.75rem;
+  margin: 1.25rem 0 0.6rem;
+}
+
+/* ---------- game log rows ---------- */
+.game-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* one game per row. the whole row is a link back to that puzzle so the user
+   can review the hand they got wrong */
+.game-row {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.6rem 0.9rem;
+  background-color: var(--bg-raised-2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.game-row:hover {
+  border-color: var(--gold);
+  color: var(--text);
+  text-decoration: none;
+  transform: translateX(3px);
+}
+
+/* the score, on the left of every row */
+.game-score {
+  flex-shrink: 0;
+  width: 2.75rem;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.game-row.is-win  .game-score { color: var(--green); }
+.game-row.is-loss .game-score { color: var(--red); }
+
+/* colour the row's left edge to match its score */
+.game-row.is-win  { border-left-color: var(--green); }
+.game-row.is-loss { border-left-color: var(--red); }
+
+.game-cards {
+  flex-shrink: 0;
+  display: flex;
+  gap: 3px;
+}
+
+.card-img-sm {
+  width: 26px;
+  height: auto;
+  border-radius: 3px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+/* takes the leftover width so the date stays pinned right */
+.game-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.35;
+}
+
+.game-decision {
+  font-size: 0.9rem;
+}
+
+.game-sub {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.game-date {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+/* ---------- css-only "view more" ---------- */
+/* the checkbox is the state. it is kept off-screen rather than display:none
+   so it can still be reached and toggled with the keyboard. the two labels
+   point at it, and the ~ sibling rules below swap which one is visible. */
+.game-toggle {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+}
+
+.game-more,
+.game-less {
+  display: inline-block;
+  margin: 1rem 0 0;
+  padding: 0.5rem 1.1rem;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* unchecked: the extra rows and the "show fewer" label are hidden */
+.game-list-extra,
+.game-less {
+  display: none;
+}
+
+/* checked: reveal the extra rows, swap "view all" for "show fewer" */
+.game-toggle:checked ~ .game-list-extra {
+  display: flex;
+  margin-top: 0.5rem;
+}
+
+.game-toggle:checked ~ .game-less {
+  display: inline-block;
+}
+
+.game-toggle:checked ~ .game-more {
+  display: none;
+}
+
+/* keyboard focus ring, since the real checkbox is invisible */
+.game-toggle:focus-visible ~ .game-more,
+.game-toggle:focus-visible ~ .game-less {
+  box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.4);
+}
+
+/* ---------- small screens ---------- */
+@media (max-width: 900px) {
+  /* stack the two halves of the trainer home dashboard */
+  .home-layout {
+    flex-direction: column;
+  }
+
+  .home-col {
+    width: 100%;
+  }
+
+  /* let a game row wrap instead of squeezing the text */
+  .game-row {
+    flex-wrap: wrap;
+  }
+
+  .game-date {
+    margin-left: auto;
+  }
+}

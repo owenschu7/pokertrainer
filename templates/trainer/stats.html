@@ -1,0 +1,155 @@
+<!--has ai generated code-->
+
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    {% load static %}
+    {% include "bootstrap.html" %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'styles.css' %}" />
+    <link rel="stylesheet" href="{% static 'trainer.css' %}" />
+    <title>Your Stats - Poker Trainer</title>
+  </head>
+
+  <body>
+    {% include "navigation.html" %}
+
+    <header>
+      <h1>Your Stats</h1>
+      <p>Every decision you have made in the Trainer Arena, {{ user.username }}.</p>
+    </header>
+
+    <main>
+
+      {% if summary.played %}
+
+        <!-- headline numbers -->
+        <div>
+          <h4>Overall</h4>
+          <div class="stat-tiles">
+            <div class="stat-tile">
+              <span class="stat-value text-gold">{{ summary.accuracy }}%</span>
+              <span class="stat-label">Score</span>
+              <span class="stat-sub">{{ summary.total_score }} points earned</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-value">{{ summary.played }}</span>
+              <span class="stat-label">Games Played</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-value text-ev-pos">{{ summary.won }}</span>
+              <span class="stat-label">Games Won</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-value text-ev-neg">{{ summary.lost }}</span>
+              <span class="stat-label">Games Lost</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-value">{{ summary.current_streak }}</span>
+              <span class="stat-label">Current Streak</span>
+              <span class="stat-sub">best: {{ summary.best_streak }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- breakdowns: which difficulties you play, and how you tend to act -->
+        <div class="stat-breakdowns">
+
+          <div class="panel">
+            <h4>By Difficulty</h4>
+            <table class="table table-sm stat-table">
+              <thead>
+                <tr><th>Difficulty</th><th>Played</th><th>Won</th><th>Lost</th><th>Score</th></tr>
+              </thead>
+              <tbody>
+                {% for row in by_difficulty %}
+                  <tr>
+                    <td>{{ row.label }}</td>
+                    <td>{{ row.played }}</td>
+                    <td class="text-ev-pos">{{ row.won }}</td>
+                    <td class="text-ev-neg">{{ row.lost }}</td>
+                    <td>{{ row.accuracy }}%</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="panel">
+            <h4>Your Tendencies</h4>
+            <p class="stat-hint">
+              How often you pick each action, and how often that action was the
+              right one. Lots of folds with a low score means you are playing
+              too tight.
+            </p>
+            <table class="table table-sm stat-table">
+              <thead>
+                <tr><th>You Chose</th><th>Times</th><th>Right</th><th>Score</th></tr>
+              </thead>
+              <tbody>
+                {% for row in by_action %}
+                  <tr>
+                    <td>{{ row.label }}</td>
+                    <td>{{ row.played }}</td>
+                    <td class="text-ev-pos">{{ row.won }}</td>
+                    <td>{{ row.accuracy }}%</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+
+        <!-- game log: newest game at the top, oldest at the bottom.
+             the first three are always visible; the rest sit inside
+             .game-list-extra, which the hidden checkbox below reveals.
+             the checkbox + label is a css-only "view more" - no javascript -->
+        <div>
+          <h4>Recent Games</h4>
+
+          <input type="checkbox" id="show-all-games" class="game-toggle">
+
+          <div class="game-list">
+            {% for attempt in attempts|slice:":3" %}
+              {% include "trainer/_game_row.html" %}
+            {% endfor %}
+          </div>
+
+          {% if summary.played > 3 %}
+            <div class="game-list game-list-extra">
+              {% for attempt in attempts|slice:"3:" %}
+                {% include "trainer/_game_row.html" %}
+              {% endfor %}
+            </div>
+
+            <label for="show-all-games" class="game-more btn-outline-gold">
+              View all {{ summary.played }} games
+            </label>
+            <label for="show-all-games" class="game-less btn-outline-gold">
+              Show fewer
+            </label>
+          {% endif %}
+        </div>
+
+      {% else %}
+
+        <!-- empty state: a brand new user has no attempts to aggregate -->
+        <div>
+          <h4>No games yet</h4>
+          <p>
+            Play your first puzzle and your score, win/loss record and game
+            history will show up here.
+          </p>
+          <a href="{% url 'trainer' %}" class="button">Go to the Trainer Arena</a>
+        </div>
+
+      {% endif %}
+
+    </main>
+
+    {% include "footer.html" %}
+  </body>
+</html>

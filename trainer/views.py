@@ -1,20 +1,120 @@
-from django.shortcuts import render, redirect
+import random  # for generating random cards to save to puzzle
+from decimal import \
+    Decimal  # to use correct python decimals for floating point math
+
 from django.contrib.auth.decorators import login_required
-import random # for generating random cards to save to puzzle
-from decimal import Decimal # to use correct python decimals for floating point math
-from .models import Puzzle, PuzzleAttempt
-from .hand_history import generate_hand_history, POSTFLOP_ORDER
+from django.db.models import Avg, Count, Q, Sum
+from django.shortcuts import get_object_or_404, redirect, render
+
 from .equity import calculate_equity_and_action
-from django.shortcuts import render, redirect, get_object_or_404
+from .hand_history import POSTFLOP_ORDER, generate_hand_history
+from .models import Puzzle, PuzzleAttempt
 
 # Create your views here.
 
-# HOME VIEW of the trainer home page
+# _user_stats (claude)
+# builds every number the stats page and the home page dashboard need.
+# nothing here is stored on the user: a score is a fact about one attempt
+# (PuzzleAttempt.score), so a user's totals are always derived from their
+# attempt rows. that way they can never go stale.
+def _user_stats(user):
+    # select_related('puzzle') JOINs the puzzle table in the same query, so the
+    # template can read attempt.puzzle.* without firing one query per row.
+    # the ordering (newest first) comes from PuzzleAttempt.Meta.
+    attempts = list(
+        PuzzleAttempt.objects
+        .filter(user=user)
+        .select_related('puzzle')
+    )
+
+    # a score is either 100 (right action) or 0 (wrong action), so the average
+    # score doubles as an accuracy percentage
+    played = len(attempts)
+    won = sum(1 for attempt in attempts if attempt.score == 100)
+    total_score = sum(attempt.score for attempt in attempts)
+
+    summary = {
+        'played': played,
+        'won': won,
+        'lost': played - won,
+        'total_score': total_score,
+        # guard against dividing by zero for a user who has not played yet
+        'accuracy': round(total_score / played, 1) if played else 0,
+    }
+
+    # streaks are path-dependent - they depend on the order the games happened
+    # in, which no single SQL aggregate can give us - so they are counted in
+    # python over the attempts oldest-first (attempts is newest-first)
+    best_streak = current_streak = 0
+    for attempt in reversed(attempts):
+        current_streak = current_streak + 1 if attempt.score == 100 else 0
+        best_streak = max(best_streak, current_streak)
+    summary['current_streak'] = current_streak
+    summary['best_streak'] = best_streak
+
+    return {
+        'attempts': attempts,
+        'summary': summary,
+        'by_difficulty': _group_stats(
+            user, 'puzzle__difficulty', dict(Puzzle.DIFFICULTY)
+        ),
+        'by_action': _group_stats(
+            user, 'chosen_action', dict(Puzzle.ActionChoices.choices)
+        ),
+    }
+
+
+# _group_stats (claude)
+# one grouped breakdown (per difficulty, per action chosen, ...) built in SQL:
+# values() + annotate() is a GROUP BY, so the database does the counting.
+# note the .order_by(field) at the end - it is not just for sorting. without
+# it django would keep PuzzleAttempt.Meta.ordering ('-created_at') and add
+# created_at to the GROUP BY, which would split every row into its own group.
+def _group_stats(user, field, labels):
+    rows = (
+        PuzzleAttempt.objects
+        .filter(user=user)
+        .values(field)
+        .annotate(
+            played=Count('id'),
+            won=Count('id', filter=Q(score=100)),
+            avg_score=Avg('score'),
+        )
+        .order_by(field)
+    )
+
+    return [
+        {
+            # labels maps the stored single letter ('M', 'F', ...) to the
+            # human-readable choice text, the way get_FOO_display() would
+            'label': labels.get(row[field], row[field]),
+            'played': row['played'],
+            'won': row['won'],
+            'lost': row['played'] - row['won'],
+            'accuracy': round(row['avg_score'], 1),
+        }
+        for row in rows
+    ]
+
+
+# HOME VIEW of the trainer home page (claude modified for stats)
 # displays a dashboard for the users
 # button to play a puzzle (calls generate_and_play_puzzle())
 @login_required(login_url='/login/')
 def trainer_home_view(request):
-    return render(request, 'trainer/trainer_home.html')
+    stats = _user_stats(request.user)
+    return render(request, 'trainer/trainer_home.html', {
+        'summary': stats['summary'],
+        # the home page only teases the three most recent games; the full
+        # list lives on the stats page
+        'recent_attempts': stats['attempts'][:3],
+    })
+
+
+# STATS VIEW - every game this user has played, plus their totals (claude)
+@login_required(login_url='/login/')
+def stats_view(request):
+    return render(request, 'trainer/stats.html', _user_stats(request.user))
 
 
 # builds a new instance of a puzzle, and redirects the to the game
