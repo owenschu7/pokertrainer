@@ -16,8 +16,15 @@ def lessons_home_view(request):
 def lesson_details(request, slug):
     lesson = get_object_or_404(Lesson, slug=slug)
 
+    shown = Lesson.objects.filter(order__gt=0)
+    previous_lesson = shown.filter(order__lt=lesson.order).order_by('-order').first()
+    next_lesson = shown.filter(order__gt=lesson.order).order_by('order').first()
+
     context = {
-        'lesson': lesson
+        'lesson': lesson,
+        'previous_lesson': previous_lesson,
+        'next_lesson': next_lesson,
+        'total_lessons': shown.count(),
     }
     return render(request, 'lessons/lesson_detail.html', context)
 

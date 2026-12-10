@@ -1,0 +1,65 @@
+<div>
+    <p>
+        Your equity is your share of the pot based on how often you'll win it. With 35%
+        equity in a $100 pot, your share is worth $35 on average. A hand that always wins has 100% equity,
+        and a hand that can't win has 0%.
+    </p>
+</div>
+
+<div>
+    <h4>The Rule of 2 and 4</h4>
+    <p>Working out the exact odds at the table is slow, so players use a shortcut:</p>
+    <ol>
+        <li>On the flop (two cards to come): equity &asymp; outs &times; 4</li>
+        <li>On the turn (one card to come): equity &asymp; outs &times; 2</li>
+    </ol>
+    <p>
+        With a flush draw on the flop: 9 outs &times; 4 = about 36%. On the turn:
+        9 &times; 2 = about 18%.
+    </p>
+</div>
+
+<div>
+    <h4>How close is the shortcut?</h4>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr><th>Outs</th><th>Flop: &times;4</th><th>Flop: exact</th><th>Turn: &times;2</th><th>Turn: exact</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>2</td><td>8%</td><td>8.4%</td><td>4%</td><td>4.3%</td></tr>
+                <tr><td>4</td><td>16%</td><td>16.5%</td><td>8%</td><td>8.7%</td></tr>
+                <tr><td>5</td><td>20%</td><td>20.4%</td><td>10%</td><td>10.9%</td></tr>
+                <tr><td>6</td><td>24%</td><td>24.1%</td><td>12%</td><td>13.0%</td></tr>
+                <tr><td>8</td><td>32%</td><td>31.5%</td><td>16%</td><td>17.4%</td></tr>
+                <tr><td>9</td><td>36%</td><td>35.0%</td><td>18%</td><td>19.6%</td></tr>
+                <tr><td>12</td><td>48%</td><td>45.0%</td><td>24%</td><td>26.1%</td></tr>
+                <tr><td>15</td><td>60%</td><td>54.1%</td><td>30%</td><td>32.6%</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <p>
+        The shortcut is very close for small and medium draws. With a lot of outs it gets too optimistic
+        on the flop: 15 outs is really about 54%, not 60%.
+    </p>
+</div>
+
+<div>
+    <h4>One catch with the Rule of 4</h4>
+    <p>
+        Multiplying by 4 assumes you'll see both the turn and the river for the price of
+        this one call. That's true when you or your opponent are all-in. If your opponent can bet again on
+        the turn, you may have to pay twice, so careful players use the Rule of 2 for just the next card.
+        The trainer keeps things simple and uses &times;4 on the flop and &times;2 on the turn.
+    </p>
+</div>
+
+<div>
+    <h4>What about hands that are already good?</h4>
+    <p>
+        Outs measure the chance to improve. If you've already made a strong hand, like a
+        flopped straight, you might have almost no outs, but you're probably already winning. The trainer
+        gives made hands an estimated equity based on how strong they are, and uses whichever estimate is
+        higher: your draw or your made hand.
+    </p>
+</div>

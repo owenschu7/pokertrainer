@@ -1,0 +1,63 @@
+<div>
+    <p>
+        When an opponent bets, pot odds tell you the price you're being offered: how much
+        you have to put in compared with how much you can win.
+    </p>
+    <p>
+        The pot always includes the opponent's bet. In the trainer, the Pot number in the
+        Current State panel already includes every bet made so far.
+    </p>
+</div>
+
+<div>
+    <h4>Worked example</h4>
+    <p>
+        The pot is $80 and your opponent bets $20. The pot is now $100, and it costs you
+        $20 to call.
+    </p>
+    <ol>
+        <li>As a ratio: pot : call = 100 : 20 = 5 : 1. You risk 1 to win 5.</li>
+        <li>As a percentage: call &divide; (pot + call) = 20 &divide; 120 = 16.7%.</li>
+    </ol>
+    <p>
+        That 16.7% is your share of the money that will be in the pot after you call. If your hand wins
+        more than 16.7% of the time, calling makes money in the long run. This is the same answer as the
+        EV example in Lesson 3: with 25% to win, calling was + $10.
+    </p>
+</div>
+
+<div>
+    <h4>Turning a ratio into a percentage</h4>
+    <p>
+        For odds of X : 1, the percentage is 1 &divide; (X + 1). So 5 : 1
+        becomes 1 &divide; 6 = 16.7%, and 3 : 1 becomes 1 &divide; 4 = 25%.
+    </p>
+</div>
+
+<div>
+    <h4>Common bet sizes</h4>
+    <p>The bigger the bet compared with the pot, the more often you need to win to call:</p>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr><th>Opponent bets</th><th>Pot odds</th><th>You need to win at least</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>&frac14; of the pot</td><td>5 : 1</td><td>16.7%</td></tr>
+                <tr><td>&frac13; of the pot</td><td>4 : 1</td><td>20%</td></tr>
+                <tr><td>&frac12; of the pot</td><td>3 : 1</td><td>25%</td></tr>
+                <tr><td>&frac23; of the pot</td><td>2.5 : 1</td><td>28.6%</td></tr>
+                <tr><td>The full pot</td><td>2 : 1</td><td>33.3%</td></tr>
+                <tr><td>2&times; the pot</td><td>1.5 : 1</td><td>40%</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div>
+    <h4>In the trainer</h4>
+    <p>
+        If the pot is $24 (12 big blinds) and it costs $8 (4 big blinds) to call, the odds are
+        24 : 8 = 3 : 1, and you need to win 8 &divide; 32 = 25% of the time.
+    </p>
+</div>

@@ -1,0 +1,67 @@
+<div>
+    <p>
+        Pot odds tell you how often you need to win. To know how often you will win, start
+        by counting your outs: the cards still in the deck that would improve your hand
+        to one that's likely to win.
+    </p>
+    <p>
+        On the flop you can see 5 cards (your 2 plus 3 on the board), so 47 cards are
+        unseen. On the turn, 46 are unseen. Opponents' cards count as unseen too, because
+        you don't know what they are.
+    </p>
+</div>
+
+<div>
+    <h4>Common draws</h4>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr><th>Draw</th><th>Example</th><th>Outs</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Flush draw</td><td>You have four cards of one suit and need a fifth. 13 in the suit &minus; 4 you can see.</td><td>9</td></tr>
+                <tr><td>Open-ended straight draw</td><td>8-9 on a 7-10-2 board: any 6 or J makes a straight.</td><td>8</td></tr>
+                <tr><td>Gutshot (inside) straight draw</td><td>8-9 on a J-7-2 board: only a 10 fills the gap.</td><td>4</td></tr>
+                <tr><td>Two overcards</td><td>A-K on a 9-6-2 board: any ace or king gives you top pair.</td><td>6</td></tr>
+                <tr><td>Pair to two pair or trips</td><td>A-J on an A-8-3 board: three jacks or two aces.</td><td>5</td></tr>
+                <tr><td>Pocket pair to a set</td><td>7-7 on a K-9-2 board: one of the two remaining 7s.</td><td>2</td></tr>
+                <tr><td>Flush draw + gutshot</td><td>9 + 4, minus the one card that's in both.</td><td>12</td></tr>
+                <tr><td>Flush draw + open-ended straight draw</td><td>9 + 8, minus the two cards that are in both.</td><td>15</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div>
+    <h4>Example:</h4>
+    <p>
+        You hold a 9 of hearts; 8 of hearts; and the flop is 7 of hearts; 6 of clubs; 2 of hearts;.
+    </p>
+    <ol>
+        <li>Flush outs: 13 hearts &minus; the 4 you can see = 9.</li>
+        <li>
+            Straight outs: any 5 (5-6-7-8-9) or any 10 (6-7-8-9-10) = 8 cards. But
+            5 of hearts; and 10 of hearts; are already counted as flush outs, so only 6 are new.
+        </li>
+        <li>Total: 9 + 6 = 15 outs, not 17.</li>
+    </ol>
+</div>
+
+<div>
+    <h4>Be careful with outs that might not win</h4>
+    <p>
+        Some outs improve your hand but still might not win. If the board pairs while you're drawing to a
+        flush, an opponent could make a full house. Beginners can count every out, but strong players
+        discount these "tainted" outs.
+    </p>
+</div>
+
+<div>
+    <h4>How the trainer counts outs</h4>
+    <p>
+        The trainer counts every unseen card that moves your hand up the rankings from Lesson 2. That
+        includes cards that pair one of your hole cards. A card that only pairs the board doesn't count,
+        because it gives every other player the same pair. This means the trainer's count can be a little
+        higher than the draw table above, because the table only counts the draw itself.
+    </p>
+</div>

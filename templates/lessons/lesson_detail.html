@@ -1,23 +1,36 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    {% load static %}
-    {% include "bootstrap.html" %}
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="{% static 'styles.css' %}" />
-    
-    <title>{{ lesson.title }} - Poker Trainer</title>
-  </head>
+    <head>
+        {% load static %}
+        {% include "bootstrap.html" %}
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="{% static 'styles.css' %}" />
+        <title>{{ lesson.title }} - Poker Trainer</title>
+    </head>
+    <body>
+        {% include "navigation.html" %}
+        <header>
+            <h1>{{ lesson.title }}</h1>
+            <p>Lesson {{ lesson.order }} of {{ total_lessons }}</p>
+        </header>
+        <main>
+            {{ lesson.body|safe }}
 
-  <body>
-    {% include "navigation.html" %}
-
-    <h1>{{ lesson.title }}</h1>
-
-    {{ lesson.body|safe }}
-
-    <br>
-    <a href="{% url 'lessons' %}">Back to Lessons</a>
-  </body>
+            <div class="d-flex justify-content-between flex-wrap">
+                {% if previous_lesson %}
+                    <a href="{% url 'lesson_detail' slug=previous_lesson.slug %}">&larr; {{ previous_lesson.title }}</a>
+                {% else %}
+                    <span></span>
+                {% endif %}
+                <a href="{% url 'lessons' %}">All Lessons</a>
+                {% if next_lesson %}
+                    <a href="{% url 'lesson_detail' slug=next_lesson.slug %}">{{ next_lesson.title }} &rarr;</a>
+                {% else %}
+                    <a href="{% url 'trainer' %}">Go to the Training Arena &rarr;</a>
+                {% endif %}
+            </div>
+        </main>
+        {% include "footer.html" %}
+    </body>
 </html>
