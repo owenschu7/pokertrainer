@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    {% load static %}
+    {% load famous_tags %}
+    {% include "bootstrap.html" %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- the table layout is play_puzzle.html's, so trainer.css is reused as is
+         and famous.css only adds what a replayed hand needs on top of it -->
+    <link rel="stylesheet" href="{% static 'styles.css' %}" />
+    <link rel="stylesheet" href="{% static 'trainer.css' %}" />
+    <link rel="stylesheet" href="{% static 'famous.css' %}" />
+    <title>{{ hand.title }} - Poker Trainer</title>
+  </head>
+
+  <body>
+    {% include "navigation.html" %}
+
+    <main>
+      <div>
+        <h4>{{ hand.title }}</h4>
+        <p>
+          {{ hand.event_name }}{% if hand.year %} ({{ hand.year }}){% endif %}
+        </p>
+        <a href="{% url 'famous' %}"><p>Back to Famous Hands</p></a>
+      </div>
+
+      <!-- Step controls (above the table) -->
+      <div class="action-bar replay-bar replay-bar-top">
+
+        <!-- the step is a query parameter, so each control is a plain link and
+             the browser's back button rewinds the replay -->
+        <div class="replay-controls">
+          <a href="?step={{ previous_step }}"
+             class="btn btn-outline-gold{% if step == 0 %} is-disabled{% endif %}">&laquo; Back</a>
+
+          {% if next_action %}
+            <a href="?step={{ next_step }}" class="btn btn-primary">Next Action &raquo;</a>
+          {% else %}
+            <a href="?step=0" class="btn btn-primary">Replay From Start</a>
+          {% endif %}
+        </div>
+
+        <div class="replay-status">
+          {% if is_complete %}
+            Hand complete &mdash; that was all {{ total_steps }} actions.
+          {% elif next_action %}
+            {{ next_action.player.name }} is next to act on the
+            {{ next_action.get_street_display|lower }}.
+            {% if next_action.is_decision_point %}
+              <strong>What would you do here?</strong>
+            {% endif %}
+          {% else %}
+            No actions have been saved for this hand yet.
+          {% endif %}
+        </div>
+
+      </div>
+
+      <div class="puzzle-layout">
+
+        <div class="table-wrapper">
+
+          <!-- The Table Surface (Center) -->
+          <div class="poker-table-surface">
+
+            <div class="board-cards">
+              {% for card in board_cards %}
+                <img src="{% static 'cards/' %}{{ card }}.png" alt="{{ card }}" class="card-img" />
+              {% empty %}
+                <p style="margin:0;">No cards on the board yet! (Pre-flop)</p>
+              {% endfor %}
+            </div>
+
+            <div class="pot-info">
+              <div>Pot: {{ pot_size|money }}</div>
+              <div>Street: {{ last_action.get_street_display|default:"Preflop" }}</div>
+            </div>
+
+          </div>
+
+          <!-- The other players. the view hands back one entry per seat with
+               the CSS slot it belongs in, so one loop covers a heads up hand
+               and a full table alike -->
+          {% for seat in seats %}
+            <div class="player-seat seat-{{ seat.slot }}{% if seat.folded %} is-folded{% endif %}">
+              {% if seat.player.position == 'BTN' %}<div class="dealer-chip">D</div>{% endif %}
+              <div class="seat-name">{{ seat.player.name }}</div>
+              <div class="seat-position">{{ seat.player.position }}</div>
+              {% if seat.player.hole_card_1 and seat.player.hole_card_2 %}
+                <div class="seat-cards">
+                  {% if reveal_hole_cards %}
+                    <img src="{% static 'cards/' %}{{ seat.player.hole_card_1 }}.png" alt="{{ seat.player.hole_card_1 }}" class="card-img" />
+                    <img src="{% static 'cards/' %}{{ seat.player.hole_card_2 }}.png" alt="{{ seat.player.hole_card_2 }}" class="card-img" />
+                  {% else %}
+                    <img src="{% static 'cards/card_back_red.png' %}" alt="Face down" class="card-img" />
+                    <img src="{% static 'cards/card_back_red.png' %}" alt="Face down" class="card-img" />
+                  {% endif %}
+                </div>
+              {% endif %}
+            </div>
+          {% endfor %}
+
+          <!-- Bet/raise/call amounts for the current street, moved in toward the pot -->
+          {% for seat in seats %}
+            {% if seat.street_actions %}
+              <div class="action-bubble action-bubble-{{ seat.slot }}">
+                {% for action in seat.street_actions %}
+                  <div class="seat-bet-badge">{{ action.get_action_display }}{% if action.amount > 0 %} {{ action.amount|money }}{% endif %}</div>
+                {% endfor %}
+              </div>
+            {% endif %}
+          {% endfor %}
+
+          <!-- The hero (Bottom Middle) -->
+          {% if hero %}
+            <div class="player-seat seat-user">
+              {% if hero.position == 'BTN' %}<div class="dealer-chip">D</div>{% endif %}
+              <div class="seat-name">{{ hero.name }}</div>
+              <div class="seat-position">{{ hero.position }}</div>
+              <div class="user-hand-info">
+                <img src="{% static 'cards/' %}{{ hero.hole_card_1 }}.png" alt="{{ hero.hole_card_1 }}" class="card-img" />
+                <img src="{% static 'cards/' %}{{ hero.hole_card_2 }}.png" alt="{{ hero.hole_card_2 }}" class="card-img" />
+              </div>
+            </div>
+
+            {% if hero_street_actions %}
+              <div class="action-bubble action-bubble-user">
+                {% for action in hero_street_actions %}
+                  <div class="seat-bet-badge">{{ action.get_action_display }}{% if action.amount > 0 %} {{ action.amount|money }}{% endif %}</div>
+                {% endfor %}
+              </div>
+            {% endif %}
+          {% endif %}
+
+        </div>
+
+        <!-- Hand info panel (right side) -->
+        <div class="state-panel">
+          <h5>The Hand</h5>
+          <ul class="state-summary">
+            <li><span>Blinds</span><strong>{{ hand.small_blind|money }} / {{ hand.big_blind|money }}</strong></li>
+            <li><span>Pot</span><strong>{{ pot_size|money }}</strong></li>
+            <li><span>Step</span><strong>{{ step }} of {{ total_steps }}</strong></li>
+          </ul>
+
+          <h6>Players</h6>
+          <div class="player-list">
+            {% for player in players %}
+              <div class="player-row{% if player == hero %} is-hero{% endif %}">
+                <span class="player-name">{{ player.name }} ({{ player.position }})</span>
+                {% if player.hole_card_1 and player.hole_card_2 %}
+                  <span class="player-cards">
+                    {% if reveal_hole_cards or player == hero %}
+                      <img src="{% static 'cards/' %}{{ player.hole_card_1 }}.png" alt="{{ player.hole_card_1 }}" class="card-img-xs" />
+                      <img src="{% static 'cards/' %}{{ player.hole_card_2 }}.png" alt="{{ player.hole_card_2 }}" class="card-img-xs" />
+                    {% else %}
+                      <img src="{% static 'cards/card_back_red.png' %}" alt="Face down" class="card-img-xs" />
+                      <img src="{% static 'cards/card_back_red.png' %}" alt="Face down" class="card-img-xs" />
+                    {% endif %}
+                  </span>
+                {% endif %}
+                <span class="player-stack">{{ player.starting_stack|money }}</span>
+              </div>
+            {% endfor %}
+          </div>
+
+          <h6>Action So Far</h6>
+          <div class="action-log">
+            {% regroup played_actions by get_street_display as street_list %}
+            {% for street in street_list %}
+              <div class="history-street">{{ street.grouper }}</div>
+              {% for action in street.list %}
+                <div class="history-action{% if action.player.is_hero %} is-hero{% endif %}">
+                  <strong>{{ action.player.name }}</strong> {{ action.get_action_display }}{% if action.amount > 0 %} {{ action.amount|money }}{% endif %}
+                </div>
+              {% endfor %}
+            {% empty %}
+              <div class="history-action">Press Next to deal the hand.</div>
+            {% endfor %}
+          </div>
+
+          {% if hand.description %}
+            <h6>Notes</h6>
+            <p class="hand-notes">{{ hand.description }}</p>
+          {% endif %}
+        </div>
+
+      </div>
+
+      <!-- Commentary for the action just played (below the table) -->
+      {% if last_action.commentary %}
+        <div class="action-bar replay-bar replay-bar-bottom">
+          <div class="hand-commentary">{{ last_action.commentary }}</div>
+        </div>
+      {% endif %}
+
+    </main>
+
+    {% include "footer.html" %}
+  </body>
+</html>

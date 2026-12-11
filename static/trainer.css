@@ -109,9 +109,16 @@ body > main > .action-bar {
 }
 
 /* ---------- action buttons ---------- */
+/* the bar centres whatever it holds: the fold/call/raise form while the
+   puzzle is unanswered, or the result banner and the play again button side
+   by side once it has been answered. they wrap onto two lines rather than
+   squeezing the banner on a narrow screen. */
 .action-bar {
   display: flex;
+  align-items: center;
   justify-content: center;
+  flex-wrap: wrap;
+  gap: 16px;
   margin: 24px auto 40px;
   max-width: 1100px;
 }
@@ -158,7 +165,13 @@ body > main > .action-bar {
   color: #14130f;
 }
 
-/* ---------- result banner ---------- */
+/* ---------- result banner + play again ---------- */
+/* bootstrap gives forms a bottom margin, which would knock the button out of
+   line with the banner */
+.play-again-form {
+  margin: 0;
+}
+
 .result-banner {
   padding: 12px 24px;
   border-radius: 8px;

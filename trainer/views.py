@@ -234,6 +234,7 @@ def generate_and_play_puzzle(request):
         #
         #  this is a good skill to have in poker; to figure out these numbers fast. This is what we are 'training'
         #  we are not training to read the opponents range, nor figure out complex psycological 'reads' on the players.
+
         # generate_hand_history is in (hand_history.py)
         scenario = generate_hand_history(chosen_difficulty)
         # calculate_equity_and_action is in (equity.py)
