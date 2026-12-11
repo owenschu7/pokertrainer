@@ -30,7 +30,9 @@
     <span class="game-sub">
       {{ attempt.puzzle.get_difficulty_display }}
       &middot; {{ attempt.puzzle.get_hero_position_display }}
+      {% if attempt.puzzle.difficulty != 'E' %}
       &middot; {{ attempt.puzzle.equity }}% equity vs {{ attempt.puzzle.breakeven_equity }}% needed
+      {% endif %}
     </span>
   </span>
 

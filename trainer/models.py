@@ -22,7 +22,7 @@ class Puzzle(models.Model):
 
     pot_size = models.DecimalField(max_digits=10, decimal_places=2)
     amount_to_call = models.DecimalField(max_digits=10, decimal_places=2)
-    equity = models.DecimalField(max_digits=5, decimal_places=2)
+    equity = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
 
     class ActionChoices(models.TextChoices):
         FOLD = 'F', 'Fold'
@@ -66,6 +66,8 @@ class Puzzle(models.Model):
     @property
     def breakeven_equity(self):
         """Returns the required equity percentage to profitably call."""
+        if self.difficulty == 'E':
+            return None
         total_pot = self.pot_size + self.amount_to_call
         if total_pot == 0:
             return Decimal('0.00')

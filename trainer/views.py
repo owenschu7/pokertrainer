@@ -242,6 +242,7 @@ def generate_and_play_puzzle(request):
             board_cards=board_cards,
             pot_size=scenario['pot_size'],
             amount_to_call=scenario['amount_to_call'],
+            difficulty=chosen_difficulty,
         )
 
         new_puzzle = Puzzle.objects.create(

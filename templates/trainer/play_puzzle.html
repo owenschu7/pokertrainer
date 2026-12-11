@@ -133,7 +133,9 @@
             <li><span>Your Position</span><strong>{{ puzzle.get_hero_position_display }}</strong></li>
             <li><span>Pot Size</span><strong>{{ puzzle.pot_size|chips:big_blind }}</strong></li>
             <li><span>To Call</span><strong>{{ puzzle.amount_to_call|chips:big_blind }}</strong></li>
+            {% if puzzle.difficulty != 'E' %}
             <li><span>Breakeven Equity</span><strong>{{ puzzle.breakeven_equity }}%</strong></li>
+            {% endif %}
           </ul>
 
           <h6>Action So Far</h6>

@@ -116,6 +116,19 @@ MADE_HAND_EQUITY = {
 RAISE_EQUITY_FLOOR = Decimal('60')    # the made hand must be the clear favourite
 RAISE_ODDS_MULTIPLE = Decimal('2')    # and be beating the price by 2x
 
+GOOD_STARTING_HANDS = {
+    'AA', 'KK', 'QQ', 'JJ', 'TT', '99', '88', '77', '66',
+    'AKs', 'AQs', 'AJs', 'ATs', 'KQs', 'KJs', 'KTs', 'QJs', 'QTs', 'JTs', 'T9s',
+    'AKo', 'AQo', 'AJo', 'KQo',
+}
+
+
+def _starting_hand_name(hole_cards):
+    high, low = sorted(hole_cards, key=lambda card: RANK_VALUE[card[0]], reverse=True)
+    if high[0] == low[0]:
+        return high[0] + low[0]
+    return high[0] + low[0] + ('s' if high[1] == low[1] else 'o')
+
 
 def made_hand_equity(hole_cards, board_cards):
     """
@@ -137,7 +150,7 @@ def made_hand_equity(hole_cards, board_cards):
     return MADE_HAND_EQUITY.get(hero_tier, Decimal('0'))
 
 
-def calculate_equity_and_action(hole_cards, board_cards, pot_size, amount_to_call):
+def calculate_equity_and_action(hole_cards, board_cards, pot_size, amount_to_call, difficulty='M'):
     """
     Calculates Hero's approximate equity (%) and compares it against breakeven
     equity to return 'R' (raise), 'C' (call) or 'F' (fold).
@@ -148,6 +161,15 @@ def calculate_equity_and_action(hole_cards, board_cards, pot_size, amount_to_cal
     Taking the max means a draw is valued on what it can become and a made
     hand on what it already is, instead of every made hand reading as 0%.
     """
+    if difficulty == 'E':
+        in_range = _starting_hand_name(hole_cards) in GOOD_STARTING_HANDS
+        return {
+            'outs': None,
+            'equity': None,
+            'breakeven_equity': None,
+            'correct_action': 'C' if in_range else 'F',
+        }
+
     outs = count_outs(hole_cards, board_cards)
 
     if len(board_cards) == 3:
