@@ -2,10 +2,15 @@ asgiref==3.13.0
 beautifulsoup4==4.15.0
 Django==6.1.2
 django-bootstrap4==26.3
+django-stubs==6.1.2
+django-stubs-ext==6.1.2
 dotenv==0.9.9
 gunicorn==27.0.1
+psycopg==3.3.10
+psycopg-binary==3.3.10
 python-dotenv==1.2.4
 soupsieve==3.0.4
 sqlparse==0.6.0
+types-PyYAML==6.0.12.20261122
 typing_extensions==4.16.0
 whitenoise==6.12.0

@@ -3,10 +3,7 @@ FROM python:3.14-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    DJANGO_DEBUG=False \
-    DJANGO_SUPERUSER_USERNAME=owen \
-    DJANGO_SUPERUSER_EMAIL=owenschu7@gmail.com \
-    DJANGO_SUPERUSER_PASSWORD=bruhbruh
+    DJANGO_DEBUG=False
 
 WORKDIR /app
 
@@ -19,6 +16,8 @@ RUN DJANGO_SECRET_KEY=collectstatic-only python manage.py collectstatic --noinpu
 
 EXPOSE 8080
 
-CMD python manage.py migrate --noinput && \
-    (python manage.py createsuperuser --noinput || true) && \
-    gunicorn pokertrainer.wsgi:application --bind 0.0.0.0:${PORT:-8080} --workers 1 --threads 8 --timeout 0
+CMD exec gunicorn pokertrainer.wsgi:application \
+    --bind 0.0.0.0:${PORT:-8080} \
+    --workers 1 \
+    --threads 8 \
+    --timeout 0
