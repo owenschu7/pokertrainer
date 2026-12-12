@@ -1,16 +1,6 @@
 CSCI 565 Final Project
 
 
-TODO:
-- leaderboard
-- stats page for individual users
-- touch up the ui
-- after a game is played update the score for that user.
-- make lessons (in a google doc or something, not in the actual admin page because when we deploy none of that will save, include basic html)
-- footer
-- make nav bar better
-- improve the puzzle ui
-
 
 --------APPS---------
 
@@ -45,12 +35,11 @@ lessons
 - views:
 
 famous
-  - this would probably be similar to the trainer apps models, except we generate these by hand in admin
+  - simulate hands from actual games played by professionals
 - models:
-  - date of game
   - cards of the players
+  - cards on the board
   - hand_history - moves made by the players,
-  - not determined yet
 
 --------- TEMPLATES ------------
 
@@ -58,37 +47,12 @@ templates/
   --base templates--
   index.html
   navigation.html
-  TODO: footer.html
-
-  -- app templates --
-  trainer/
-    trainer_home.html
-    play_puzzle.html
-  users/
-    signup.html
-    login.html
-  lessons/
-    lessons_home.html
-    lesson_detail.html
+  footer.html
 
 --------- STATIC ------------
 
 TODO: index.css
 trainer.css - ai generated file for the table rendering.
-
-********* MODELS ********* 
-user model
-lesson model
-puzzle model
-
-********* USER MODELS ********* 
-
-********* PUZZLE MODELS ********* 
-
-********* LESSONS MODELS ********* 
-
-
-
 
 
 
