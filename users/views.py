@@ -58,7 +58,7 @@ def user_login(request):
                     return HttpResponse("Your account is not active.")
             else:
                 print("Someone tried to login and failed.")
-                print("They used username: {} and password: {}".format(username,password))
+                print("They used username: {}".format(username))
                 return render(request, 'users/login.html', {"login_form": LoginForm})
     else:
         #Nothing has been provided for username or password.
