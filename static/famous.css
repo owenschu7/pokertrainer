@@ -1,0 +1,162 @@
+/* ---------------------------------------------------------------------------
+   famous_hand_detail.html
+   The replay page reuses play_puzzle.html's layout, so it loads trainer.css
+   first and this file only adds the pieces a famous hand needs that a
+   generated puzzle does not: named seats, face up opponent cards, the
+   commentary line and the step controls.
+   Load order: styles.css -> trainer.css -> famous.css
+   --------------------------------------------------------------------------- */
+
+/* ---------- seats ---------- */
+/* the seats hold a real player's name here instead of "Player 3", so they get
+   a little more room than trainer.css gives them. the top/left anchors in
+   trainer.css keep every seat in place as they grow. */
+.player-seat {
+  width: 84px;
+  height: 84px;
+}
+
+/* even at 84px a full name has to shrink and wrap to fit the circle */
+.seat-name {
+  font-size: 0.68em;
+  font-weight: 600;
+  line-height: 1.15;
+  max-width: 78px;
+  overflow-wrap: break-word;
+}
+
+/* each opponent's two cards sit just outside their seat: face down while the
+   hand is still being played, then face up at the end. they use the same
+   .card-img size as the hero's cards so the showdown reads evenly, and the
+   card backs are the same 150x210 as the faces so the flip shifts nothing.
+   left + translate centres them on the seat rather than leaving it to the
+   flex container's static position. */
+.seat-cards {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+/* the bottom two seats would push their cards off the table wrapper, so they
+   hang them above the seat instead */
+.seat-left-2 .seat-cards,
+.seat-right-2 .seat-cards {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
+/* trainer.css has no action bubble for the hero (the puzzle's hero has never
+   acted yet) but a replayed hero does, so the hero's badges go just above
+   their seat, inside the table rim */
+.action-bubble-user {
+  top: 72%;
+  left: 50%;
+}
+
+/* ---------- side panel additions ---------- */
+.state-panel h6 + .player-list {
+  margin-top: 0.5rem;
+}
+
+.player-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.85em;
+}
+
+.player-row.is-hero {
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.player-row.is-folded {
+  opacity: 0.45;
+}
+
+.player-row .player-cards {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.player-row .player-name {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.player-row .player-stack {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* hole cards small enough to sit in a 260px panel row */
+.card-img-xs {
+  width: 18px;
+  height: auto;
+  border-radius: 2px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.hand-notes {
+  color: var(--text-muted);
+  font-size: 0.85em;
+  margin: 0;
+}
+
+/* ---------- commentary + step controls ---------- */
+/* .action-bar is a flex row in trainer.css; both replay bars stack their
+   contents instead of sitting them side by side. the step controls sit above
+   the table and the commentary for the action just played sits below it. */
+.replay-bar {
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+/* .puzzle-layout already carries a 40px top margin, so the top bar only needs
+   its own breathing room above */
+.replay-bar-top {
+  margin: 24px auto 0;
+}
+
+.replay-bar-bottom {
+  margin: 24px auto 40px;
+}
+
+.hand-commentary {
+  max-width: 620px;
+  text-align: center;
+  padding: 12px 24px;
+  border-radius: 8px;
+  background-color: rgba(212, 175, 55, 0.1);
+  border: 1px solid var(--gold);
+  color: var(--text);
+  font-size: 1.02em;
+}
+
+.replay-status {
+  color: var(--text-muted);
+  font-size: 0.9em;
+}
+
+.replay-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* styles.css styles <a class="btn"> for padding/colour already, these just
+   keep the disabled-looking back link from being clickable at step 0 */
+.replay-controls .btn.is-disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}

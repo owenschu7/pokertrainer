@@ -1,27 +1,58 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        {% load static %}
-        {% include "bootstrap.html" %}
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link rel="stylesheet" href="{% static 'styles.css' %}" />
-        <title>Famous Hands - Poker Trainer</title>
-    </head>
-    <body>
-        {% include "navigation.html" %}
-        <header>
-            <h1>Famous Hands</h1>
-            <p>Step through famous hands from poker history.</p>
-        </header>
-        <main>
-            <div>
-                <h4>Coming Soon</h4>
-                <p>This feature may be implemented in a future update.</p>
+  <head>
+    {% load static %}
+    {% load famous_tags %}
+    {% include "bootstrap.html" %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'styles.css' %}" />
+    <title>Famous Hands - Poker Trainer</title>
+  </head>
+  <body>
+    {% include "navigation.html" %}
+    <header class="container my-4">
+      <h1>Famous Hands</h1>
+      <p>Step through famous hands from poker history.</p>
+    </header>
+
+    <main class="container my-4">
+      <div class="row g-4">
+        {% for hand in hands %}
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100 shadow-sm">
+            <div class="card-body d-flex flex-column">
+              <h5 class="card-title">{{ hand.title }}</h5>
+
+              {% if hand.event_name or hand.year %}
+              <h6 class="card-subtitle mb-2 text-muted">
+                {{ hand.event_name }}{% if hand.year %} ({{ hand.year }}){% endif %}
+              </h6>
+              {% endif %}
+
+              <p class="card-text small mb-2">
+                <strong>Blinds:</strong> {{ hand.small_blind|money }} / {{ hand.big_blind|money }}
+              </p>
+
+              {% if hand.description %}
+              <p class="card-text">{{ hand.description|truncatewords:20 }}</p>
+              {% endif %}
+
+              <div class="mt-auto">
+                <a href="{% url 'famous_hand_detail' hand.id %}" class="btn btn-primary w-100">Play Hand</a>
+              </div>
             </div>
-        </main>
-        {% include "footer.html" %}
-        <!-- Optional: Link to an external JavaScript file -->
-        <!-- <script src="script.js"></script> -->
-    </body>
+          </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+          <h4>No Famous Hands Yet</h4>
+          <p>Add your first famous poker hand in the Django Admin panel to see it here.</p>
+        </div>
+        {% endfor %}
+      </div>
+    </main>
+
+    {% include "footer.html" %}
+  </body>
 </html>

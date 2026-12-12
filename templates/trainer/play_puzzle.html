@@ -133,7 +133,9 @@
             <li><span>Your Position</span><strong>{{ puzzle.get_hero_position_display }}</strong></li>
             <li><span>Pot Size</span><strong>{{ puzzle.pot_size|chips:big_blind }}</strong></li>
             <li><span>To Call</span><strong>{{ puzzle.amount_to_call|chips:big_blind }}</strong></li>
+            {% if puzzle.difficulty != 'E' %}
             <li><span>Breakeven Equity</span><strong>{{ puzzle.breakeven_equity }}%</strong></li>
+            {% endif %}
           </ul>
 
           <h6>Action So Far</h6>
@@ -163,11 +165,22 @@
       <!-- Action buttons (bottom) -->
       <div class="action-bar">
         {% if attempt %}
+          <!-- the banner and the play again button are direct children of
+               .action-bar, which is already a centered flex row -->
           <div class="result-banner {% if attempt.score == 100 %}result-correct{% else %}result-incorrect{% endif %}">
             You chose <strong>{{ attempt.get_chosen_action_display }}</strong> &mdash;
             correct answer was <strong>{{ puzzle.get_correct_action_display }}</strong>
             ({{ attempt.score }}/100)
           </div>
+
+          <!-- play again posts to the same view the form on trainer_home.html
+               uses, passing this puzzle's difficulty so the next hand is dealt
+               at the difficulty the user is already playing -->
+          <form action="{% url 'generate_puzzle' %}" method="POST" class="play-again-form">
+            {% csrf_token %}
+            <input type="hidden" name="difficulty" value="{{ puzzle.difficulty }}">
+            <button type="submit" class="button">Play Again</button>
+          </form>
         {% else %}
           <form method="post" class="action-form">
             {% csrf_token %}
