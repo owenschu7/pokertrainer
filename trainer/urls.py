@@ -12,4 +12,6 @@ urlpatterns = [
     # route to a puzzle. a user can create a new puzzle, or play a puzzle
     # created by someone else (probably by viewing their users home page)
     path("trainer/<int:puzzle_id>/", views.view_puzzle, name="view_puzzle"),
+
+    path('scoreboard/', views.scoreboard_view, name='scoreboard'),
 ]

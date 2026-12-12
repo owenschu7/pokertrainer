@@ -2,6 +2,7 @@ import random  # for generating random cards to save to puzzle
 from decimal import \
     Decimal  # to use correct python decimals for floating point math
 
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.db.models import Avg, Count, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
@@ -9,6 +10,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from .equity import calculate_equity_and_action
 from .hand_history import POSTFLOP_ORDER, generate_hand_history
 from .models import Puzzle, PuzzleAttempt
+
+User = get_user_model()
 
 # Create your views here.
 
@@ -353,6 +356,23 @@ def view_puzzle(request, puzzle_id):
     }
     return render(request, 'trainer/play_puzzle.html', context)
 
+# Scoreboard - every player is ranked by total score
+# runs one GROUP BY query over all the users
+# only shows players who have played 5 games or more
+@login_required(login_url='/login/')
+def scoreboard_view(request):
+    rows = (
+        User.objects
+        .annotate(
+            played=Count('attempts'),
+            won=Count('attempts', filter=Q(attempts__score=100)),
+            total_score=Sum('attempts__score'),
+            accuracy=Avg('attempts__score'),
+        )
+        .filter(played__gte=5)
+        .order_by('-total_score', '-accuracy', 'username')[:25]
+    )
+    return render(request, 'trainer/scoreboard.html', {'rows': rows})
 
 
 

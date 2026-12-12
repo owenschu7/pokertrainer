@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    {% load static %}
+    {% include "bootstrap.html" %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'styles.css' %}" />
+    <link rel="stylesheet" href="{% static 'trainer.css' %}" />    <title>Scoreboard - Poker Trainer</title>
+  </head>
+
+  <body>
+    {% include "navigation.html" %}
+
+    <header>
+      <h1>Scoreboard</h1>
+      <p>The top players in the Trainer Arena. Play at least 5 puzzles to get ranked.</p>
+    </header>
+
+    <main>
+      <div class="panel">
+        <table class="table table-sm stat-table">
+          <thead>
+            <tr><th>#</th><th>Player</th><th>Points</th><th>Won</th><th>Played</th><th>Score</th></tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+              <tr {% if row == request.user %}class="text-gold"{% endif %}>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ row.username }}{% if row == request.user %} (you){% endif %}</td>
+                <td>{{ row.total_score }}</td>
+                <td class="text-ev-pos">{{ row.won }}</td>
+                <td>{{ row.played }}</td>
+                <td>{{ row.accuracy|floatformat:1 }}%</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="6">No one has played 5 puzzles yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </main>
+
+    {% include "footer.html" %}
+  </body>
+</html>
